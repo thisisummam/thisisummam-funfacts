@@ -7,6 +7,7 @@
       hint: "Ketuk buku untuk melihat fakta unik",
       next: "Lihat Fakta Unik Selanjutnya",
       preparing: "Menyiapkan fakta unik...",
+      translating: "Menerjemahkan...",
       theme: "Ganti tema",
       lang: "Bahasa",
       error: "Fakta tidak dapat dimuat.",
@@ -16,6 +17,7 @@
       hint: "Tap the book to discover a fun fact",
       next: "Discover the Next Fun Fact",
       preparing: "Preparing your next fun fact...",
+      translating: "Translating...",
       theme: "Toggle theme",
       lang: "Language",
       error: "Facts could not be loaded.",
@@ -26,9 +28,11 @@
   const KEY_THEME = "thisisummam.theme";
   const KEY_LANG = "thisisummam.lang";
   const KEY_BAG = "thisisummam.bag";
+  const KEY_ID_CACHE = "thisisummam.id_cache";
   const OPEN_MS = 1120;
   const CLOSE_MS = 1050;
   const FALL_MS = 1320;
+  const MAX_CACHE = 400;
 
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const root = document.documentElement;
@@ -57,14 +61,19 @@
   let lang = storedLang === "en" || storedLang === "id" ? storedLang : (root.lang === "en" ? "en" : "id");
   let theme = storedTheme === "light" || storedTheme === "dark"
     ? storedTheme
-    : (root.dataset.theme === "light" ? "light" : "dark");
+    : (root.dataset.theme === "light" || root.classList.contains("light") ? "light" : "dark");
+
+  // Tiap item: { en: string, id: string | null }
   let facts = [];
   let bag = null;
   let ready = false;
   let phase = "falling";
   let timer = 0;
   let token = 0;
-  let pending = "";
+  let currentIndex = -1;
+  let renderSeq = 0;
+  let idCache = readCache();
+  const inflight = new Map();
 
   applyTheme(theme, false);
   applyLang(lang, false);
@@ -117,6 +126,7 @@
       if (!facts.length) throw new Error("empty");
       ready = true;
       if (phase === "closed") hint.classList.add("show");
+      if (lang === "id") prefetchIndex(peekIndex());
     } catch (err) {
       ready = false;
       hint.textContent = err && err.message === "empty" ? STR[lang].empty : STR[lang].error;
@@ -127,11 +137,12 @@
 
   function openBook() {
     if (!ready || phase !== "closed") return;
-    pending = peek();
-    if (!pending) return;
+    const idx = peekIndex();
+    if (idx < 0 || !facts[idx]) return;
+    currentIndex = idx;
     phase = "opening";
     rig.classList.add("is-locked");
-    present(pending);
+    renderFact(idx, lang);
     play(openSnd);
     body.classList.add("is-open");
     book.setAttribute("aria-expanded", "true");
@@ -140,13 +151,14 @@
       commit();
       phase = "open";
       body.classList.add("is-ready");
-      if (live) live.textContent = pending;
+      if (lang === "id") prefetchIndex(peekIndex());
     });
   }
 
   function closeBook() {
     if (phase !== "open") return;
     phase = "closing";
+    renderSeq++;
     play(clickSnd);
     body.classList.remove("is-ready");
     hint.textContent = STR[lang].preparing;
@@ -156,13 +168,44 @@
     after(reduced ? 0 : CLOSE_MS, () => {
       if (phase !== "closing") return;
       phase = "closed";
+      currentIndex = -1;
       rig.classList.remove("is-locked");
       factEl.textContent = "";
+      factEl.classList.remove("is-translating");
       if (live) live.textContent = "";
       sheet.classList.remove("is-long");
       hint.textContent = STR[lang].hint;
       sheet.scrollTop = 0;
     });
+  }
+
+  async function renderFact(idx, targetLang) {
+    const item = facts[idx];
+    if (!item) return;
+    const seq = ++renderSeq;
+
+    if (targetLang === "en") {
+      factEl.classList.remove("is-translating");
+      present(item.en);
+      if (live) live.textContent = item.en;
+      return;
+    }
+
+    const immediate = item.id || idCache[idx];
+    if (immediate) {
+      factEl.classList.remove("is-translating");
+      present(immediate);
+      if (live) live.textContent = immediate;
+      return;
+    }
+
+    factEl.classList.add("is-translating");
+    present(STR.id.translating);
+    const translated = await translateFact(idx);
+    if (seq !== renderSeq || lang !== "id") return;
+    factEl.classList.remove("is-translating");
+    present(translated);
+    if (live) live.textContent = translated;
   }
 
   function present(text) {
@@ -172,24 +215,83 @@
     factEl.style.fontSize = text.length > 460 ? "0.78rem" : text.length > 300 ? "0.86rem" : "";
   }
 
-  function peek() {
-    const bag = ensureBag();
-    return facts[bag.order[bag.i]] || "";
+  function prefetchIndex(idx) {
+    if (idx < 0 || !facts[idx]) return;
+    if (facts[idx].id || idCache[idx] || inflight.has(idx)) return;
+    translateFact(idx);
+  }
+
+  function translateFact(idx) {
+    const item = facts[idx];
+    if (!item) return Promise.resolve("");
+    if (item.id) return Promise.resolve(item.id);
+    if (idCache[idx]) return Promise.resolve(idCache[idx]);
+    if (inflight.has(idx)) return inflight.get(idx);
+
+    const job = fetchTranslation(item.en)
+      .then((result) => {
+        if (result && result !== item.en) {
+          idCache[idx] = result;
+          saveCache();
+        }
+        return result || item.en;
+      })
+      .catch(() => item.en)
+      .finally(() => {
+        inflight.delete(idx);
+      });
+
+    inflight.set(idx, job);
+    return job;
+  }
+
+  async function fetchTranslation(text) {
+    // Utama: Google Translate public endpoint
+    try {
+      const url = "https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=id&dt=t&q=" + encodeURIComponent(text);
+      const res = await fetch(url);
+      if (res.ok) {
+        const data = await res.json();
+        if (Array.isArray(data) && Array.isArray(data[0])) {
+          const joined = data[0].map((part) => (part && part[0]) ? part[0] : "").join("").trim();
+          if (joined) return joined;
+        }
+      }
+    } catch (err) {}
+
+    // Cadangan: MyMemory API
+    try {
+      const url = "https://api.mymemory.translated.net/get?q=" + encodeURIComponent(text) + "&langpair=en|id";
+      const res = await fetch(url);
+      if (res.ok) {
+        const data = await res.json();
+        const out = data && data.responseData && data.responseData.translatedText;
+        if (typeof out === "string" && out.trim()) return out.trim();
+      }
+    } catch (err) {}
+
+    return text;
+  }
+
+  function peekIndex() {
+    if (!facts.length) return -1;
+    const b = ensureBag();
+    return b.order[b.i];
   }
 
   function commit() {
-    const bag = ensureBag();
-    const shown = bag.order[bag.i];
-    bag.i += 1;
-    if (bag.i >= facts.length) {
-      bag.order = shuffle(facts.length);
-      if (bag.order.length > 1 && bag.order[0] === shown) {
-        bag.order[0] = bag.order[1];
-        bag.order[1] = shown;
+    const b = ensureBag();
+    const shown = b.order[b.i];
+    b.i += 1;
+    if (b.i >= facts.length) {
+      b.order = shuffle(facts.length);
+      if (b.order.length > 1 && b.order[0] === shown) {
+        b.order[0] = b.order[1];
+        b.order[1] = shown;
       }
-      bag.i = 0;
+      b.i = 0;
     }
-    saveBag(bag);
+    saveBag(b);
   }
 
   function ensureBag() {
@@ -200,12 +302,12 @@
     return bag;
   }
 
-  function validBag(bag, fp) {
-    if (!bag || bag.fp !== fp || !Array.isArray(bag.order) || bag.order.length !== facts.length) return false;
-    if (!Number.isInteger(bag.i) || bag.i < 0 || bag.i >= facts.length) return false;
+  function validBag(b, fp) {
+    if (!b || b.fp !== fp || !Array.isArray(b.order) || b.order.length !== facts.length) return false;
+    if (!Number.isInteger(b.i) || b.i < 0 || b.i >= facts.length) return false;
     const seen = new Uint8Array(facts.length);
-    for (let i = 0; i < bag.order.length; i++) {
-      const n = bag.order[i];
+    for (let i = 0; i < b.order.length; i++) {
+      const n = b.order[i];
       if (!Number.isInteger(n) || n < 0 || n >= facts.length || seen[n]) return false;
       seen[n] = 1;
     }
@@ -222,9 +324,29 @@
     catch (err) { return null; }
   }
 
-  function saveBag(bag) {
-    try { localStorage.setItem(KEY_BAG, JSON.stringify(bag)); }
+  function saveBag(b) {
+    try { localStorage.setItem(KEY_BAG, JSON.stringify(b)); }
     catch (err) {}
+  }
+
+  function readCache() {
+    try {
+      const parsed = JSON.parse(localStorage.getItem(KEY_ID_CACHE) || "{}");
+      return parsed && typeof parsed === "object" ? parsed : {};
+    } catch (err) {
+      return {};
+    }
+  }
+
+  function saveCache() {
+    try {
+      const keys = Object.keys(idCache);
+      if (keys.length > MAX_CACHE) {
+        const drop = keys.length - MAX_CACHE;
+        for (let i = 0; i < drop; i++) delete idCache[keys[i]];
+      }
+      localStorage.setItem(KEY_ID_CACHE, JSON.stringify(idCache));
+    } catch (err) {}
   }
 
   function shuffle(size) {
@@ -241,7 +363,9 @@
 
   function fingerprint(list) {
     const n = list.length;
-    const sample = (list[0] || "").slice(0, 64) + "|" + (list[n - 1] || "").slice(-64);
+    const first = list[0] ? list[0].en : "";
+    const last = list[n - 1] ? list[n - 1].en : "";
+    const sample = first.slice(0, 64) + "|" + last.slice(-64);
     let hash = n >>> 0;
     for (let i = 0; i < sample.length; i++) hash = (Math.imul(hash, 33) + sample.charCodeAt(i)) >>> 0;
     return n + ":" + hash;
@@ -249,8 +373,13 @@
 
   function applyTheme(nextTheme, persist) {
     theme = nextTheme === "light" ? "light" : "dark";
-    if (theme === "dark") delete root.dataset.theme;
-    else root.dataset.theme = "light";
+    if (theme === "dark") {
+      delete root.dataset.theme;
+      root.classList.remove("light");
+    } else {
+      root.dataset.theme = "light";
+      root.classList.add("light");
+    }
     if (themeBtn) themeBtn.setAttribute("aria-label", STR[lang].theme);
     if (persist) {
       try { localStorage.setItem(KEY_THEME, theme); }
@@ -270,6 +399,11 @@
     next.textContent = copy.next;
     if (phase === "closed" || phase === "falling") hint.textContent = ready || phase === "falling" ? copy.hint : hint.textContent;
     if (phase === "closing") hint.textContent = copy.preparing;
+    if ((phase === "open" || phase === "opening") && currentIndex >= 0) {
+      renderFact(currentIndex, lang);
+    } else if (ready && lang === "id") {
+      prefetchIndex(peekIndex());
+    }
     if (persist) {
       try { localStorage.setItem(KEY_LANG, lang); }
       catch (err) {}
@@ -304,8 +438,10 @@
     } catch (err) {}
   }
 
+  // Mendukung 1 kolom (en) maupun 2 kolom (en,id)
   function parseFacts(text) {
     const rows = [];
+    let row = [];
     let field = "";
     let quoted = false;
     for (let i = 0; i < text.length; i++) {
@@ -318,24 +454,39 @@
         continue;
       }
       if (char === '"') { quoted = true; continue; }
+      if (char === ",") {
+        if (rows.length === 0 || isHeader(row[0] || "")) {
+          row.push(field);
+          field = "";
+          continue;
+        }
+        // Pertahankan koma dalam kalimat untuk CSV 1 kolom
+        field += char;
+        continue;
+      }
       if (char === "\n" || char === "\r") {
         if (char === "\r" && text[i + 1] === "\n") i++;
-        push(field);
+        row.push(field);
         field = "";
+        const en = (row[0] || "").trim();
+        const id = (row[1] || "").trim() || null;
+        if (en) rows.push({ en, id });
+        row = [];
         continue;
       }
       field += char;
     }
-    push(field);
-    if (rows.length > 1 && isHeader(rows[0])) rows.shift();
-    return rows;
-
-    function push(value) {
-      if (value.trim()) rows.push(value);
+    if (field.trim() || row.length) {
+      row.push(field);
+      const en = (row[0] || "").trim();
+      const id = (row[1] || "").trim() || null;
+      if (en) rows.push({ en, id });
     }
+    if (rows.length > 1 && isHeader(rows[0].en)) rows.shift();
+    return rows;
   }
 
   function isHeader(value) {
-    return /^(fact|facts|text|content|fun fact|description|kalimat|fakta|quote|title)$/i.test(value.trim());
+    return /^(fact|facts|text|content|fun fact|description|kalimat|fakta|quote|title|en)$/i.test(value.trim());
   }
 })();
