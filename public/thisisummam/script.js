@@ -34,7 +34,6 @@
   const FALL_MS = 1320;
   const MAX_CACHE = 400;
   
-  const hoverSnd = audio(base + "hover.mp3", 0.45);
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const root = document.documentElement;
   const body = document.body;
@@ -50,12 +49,14 @@
 
   if (!book || !rig || !hint || !next || !factEl || !sheet) return;
 
-  const base = (document.currentScript && document.currentScript.src)
+
     ? document.currentScript.src.replace(/[^/]*$/, "")
     : new URL("thisisummam/", location.href).href;
 
   const clickSnd = audio(base + "click.mp3", 0.4);
   const openSnd = audio(base + "open.mp3", 0.55);
+  const base = (document.currentScript && document.currentScript.src)
+  const hoverSnd = audio(base + "hover.mp3", 0.45);
 
   const storedTheme = stored(KEY_THEME);
   const storedLang = stored(KEY_LANG);
