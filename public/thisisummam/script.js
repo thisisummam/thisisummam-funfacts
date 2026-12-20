@@ -33,7 +33,8 @@
   const CLOSE_MS = 1050;
   const FALL_MS = 1320;
   const MAX_CACHE = 400;
-
+  
+  const hoverSnd = audio(base + "hover.mp3", 0.45);
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const root = document.documentElement;
   const body = document.body;
@@ -94,6 +95,26 @@
       openBook();
     }
   });
+  book.addEventListener("pointerenter", (event) => {
+    if (event.pointerType !== "mouse" || phase !== "closed" || reduced) return;
+    rig.classList.add("is-hovered");
+    play(hoverSnd);
+  });
+
+  book.addEventListener("pointermove", (event) => {
+    if (event.pointerType !== "mouse" || phase !== "closed" || reduced) return;
+    const rect = book.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const nx = (event.clientX - rect.left) / rect.width - 0.5;
+    const ny = (event.clientY - rect.top) / rect.height - 0.5;
+    rig.style.setProperty("--tilt-x", `${(18 - ny * 14).toFixed(2)}deg`);
+    rig.style.setProperty("--tilt-y", `${(-22 + nx * 18).toFixed(2)}deg`);
+  });
+
+  book.addEventListener("pointerleave", (event) => {
+    if (event.pointerType !== "mouse") return;
+    clearHover();
+  });
   next.addEventListener("click", closeBook);
   themeBtn?.addEventListener("click", () => {
     play(clickSnd);
@@ -142,6 +163,11 @@
     currentIndex = idx;
     phase = "opening";
     rig.classList.add("is-locked");
+    function clearHover() {
+    rig.classList.remove("is-hovered");
+    rig.style.removeProperty("--tilt-x");
+    rig.style.removeProperty("--tilt-y");
+  }
     renderFact(idx, lang);
     play(openSnd);
     body.classList.add("is-open");
