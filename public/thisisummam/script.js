@@ -33,7 +33,7 @@
   const CLOSE_MS = 1050;
   const FALL_MS = 1320;
   const MAX_CACHE = 400;
-  
+
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const root = document.documentElement;
   const body = document.body;
@@ -49,13 +49,12 @@
 
   if (!book || !rig || !hint || !next || !factEl || !sheet) return;
 
-
+  const base = (document.currentScript && document.currentScript.src)
     ? document.currentScript.src.replace(/[^/]*$/, "")
     : new URL("thisisummam/", location.href).href;
 
   const clickSnd = audio(base + "click.mp3", 0.4);
   const openSnd = audio(base + "open.mp3", 0.55);
-  const base = (document.currentScript && document.currentScript.src)
   const hoverSnd = audio(base + "hover.mp3", 0.45);
 
   const storedTheme = stored(KEY_THEME);
@@ -137,6 +136,12 @@
     if (ready) hint.classList.add("show");
   }
 
+  function clearHover() {
+    rig.classList.remove("is-hovered");
+    rig.style.removeProperty("--tilt-x");
+    rig.style.removeProperty("--tilt-y");
+  }
+
   async function loadFacts() {
     try {
       const response = await fetch(base + "fact_dataset.csv");
@@ -164,11 +169,7 @@
     currentIndex = idx;
     phase = "opening";
     rig.classList.add("is-locked");
-    function clearHover() {
-    rig.classList.remove("is-hovered");
-    rig.style.removeProperty("--tilt-x");
-    rig.style.removeProperty("--tilt-y");
-  }
+    clearHover();
     renderFact(idx, lang);
     play(openSnd);
     body.classList.add("is-open");
