@@ -805,74 +805,100 @@ body.is-open.is-ready .next {
 
 .actions {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
   align-items: center;
+  justify-content: center;
   gap: 10px;
   max-width: min(94vw, 34rem);
 }
 
-.share {
+.share-btn {
   appearance: none;
-  min-height: 52px;
-  padding: 0 20px;
+  width: 52px;
+  height: 52px;
+  flex-shrink: 0;
   border-radius: 999px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  border: 1.5px solid var(--pill-border);
-  background: var(--pill);
-  color: var(--pill-text);
-  font-size: 15px;
-  font-weight: 700;
-  letter-spacing: -0.01em;
+  display: grid;
+  place-items: center;
+  border: 1.5px solid #4d86f5;
+  color: #ffffff;
+  background: linear-gradient(180deg, #12306a 0%, #0a1c40 50%, #071226 100%);
+  box-shadow:
+    0 0 0 1px rgba(150, 190, 255, 0.35),
+    0 0 20px rgba(50, 130, 255, 0.72);
   cursor: pointer;
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
   transform: translateY(8px);
   transition:
-    opacity 0.4s ease,
-    transform 0.4s ease,
-    border-color 0.2s ease,
-    box-shadow 0.2s ease,
-    background 0.2s ease;
+    opacity 180ms ease,
+    border-color 180ms ease,
+    box-shadow 180ms ease,
+    transform 150ms ease;
 }
 
-.share:hover:not(:disabled) {
-  border-color: var(--active-ring);
-  box-shadow: 0 0 18px rgba(70, 140, 255, 0.35);
+.share-btn svg {
+  width: 20px;
+  height: 20px;
 }
 
-.share:active:not(:disabled) {
+.share-btn .icon-check {
+  display: none;
+}
+
+.share-btn.is-done .icon-share {
+  display: none;
+}
+
+.share-btn.is-done .icon-check {
+  display: block;
+}
+
+.share-btn:active:not(:disabled) {
   transform: scale(0.98);
 }
 
-.share:disabled {
-  opacity: 0.55;
-  cursor: not-allowed;
+.share-btn:disabled {
+  opacity: 0.65;
+  cursor: wait;
 }
 
-.share.is-copied {
-  border-color: #6aa2ff;
-  color: #ffffff;
-  background: linear-gradient(180deg, #2a6bff 0%, #1747c4 100%);
+.share-btn.is-done {
+  border-color: #6ee7b7;
   box-shadow:
-    0 0 0 1px #8eb6ff,
-    0 0 18px rgba(70, 140, 255, 0.72);
+    0 0 0 1px rgba(110, 231, 183, 0.45),
+    0 0 18px rgba(16, 185, 129, 0.55);
 }
 
-body.is-open.is-ready .share {
+html[data-theme="light"] .share-btn,
+html.light .share-btn {
+  background: linear-gradient(180deg, #3b82f6 0%, #1d4ed8 100%);
+  border-color: #60a5fa;
+  color: #ffffff;
+}
+
+body.is-open.is-ready .share-btn {
   opacity: 1;
   visibility: visible;
   pointer-events: auto;
   transform: none;
 }
 
-.share:focus-visible {
+body.is-open.is-ready .share-btn:disabled {
+  opacity: 0.65;
+}
+
+.share-btn:focus-visible {
   outline: 2px solid var(--active-ring);
   outline-offset: 3px;
+}
+
+.share-note {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted);
+  text-align: center;
 }
 
 .sr {
@@ -920,10 +946,11 @@ body.is-open.is-ready .share {
     font-size: 14px;
     max-width: 18rem;
   }
-  .next { font-size: 14px; }
-  .share {
-    min-height: 48px;
-    padding: 0 16px;
+  .actions {
+    width: min(100%, 420px);
+  }
+  .next {
+    flex: 1;
     font-size: 14px;
   }
   .fact { font-size: 1rem; }
@@ -953,7 +980,7 @@ body.is-open.is-ready .share {
   .rig.landed,
   .hinge,
   .next,
-  .share,
+  .share-btn,
   .hint,
   .veil,
   .cast,
