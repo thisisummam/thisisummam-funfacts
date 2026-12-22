@@ -7,6 +7,7 @@ export function getRouter() {
   return createRouter({
     routeTree,
     basepath: "/funfacts",
+    trailingSlash: "preserve",
     rewrite: previewPathRewrite(),
     defaultErrorComponent: AppErrorComponent,
   });

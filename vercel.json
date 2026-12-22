@@ -1,3 +1,17 @@
 {
-  "installCommand": "npm install --omit=dev --no-audit --no-fund"
+  "installCommand": "npm install --omit=dev --no-audit --no-fund",
+  "rewrites": [
+    {
+      "source": "/funfacts",
+      "destination": "/"
+    },
+    {
+      "source": "/funfacts/",
+      "destination": "/"
+    },
+    {
+      "source": "/funfacts/:path+",
+      "destination": "/:path+"
+    }
+  ]
 }
