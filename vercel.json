@@ -1,21 +1,25 @@
 {
-  "installCommand": "npm install --omit=dev --no-audit --no-fund",
+  "framework": null,
+  "buildCommand": "",
+  "outputDirectory": "public",
+  "installCommand": "echo skip",
+  "cleanUrls": false,
   "rewrites": [
     {
-      "source": "/funfacts/assets/:path+",
-      "destination": "/assets/:path+"
-    },
-    {
-      "source": "/funfacts/thisisummam/:path+",
-      "destination": "/thisisummam/:path+"
+      "source": "/",
+      "destination": "/thisisummam/index.html"
     },
     {
       "source": "/funfacts",
-      "destination": "/"
+      "destination": "/thisisummam/index.html"
     },
     {
       "source": "/funfacts/",
-      "destination": "/"
+      "destination": "/thisisummam/index.html"
+    },
+    {
+      "source": "/funfacts/:path+",
+      "destination": "/thisisummam/:path+"
     }
   ]
 }
