@@ -5,6 +5,7 @@ import tailwindcss from "@tailwindcss/vite";
 import { nitro } from "nitro/vite";
 
 export default defineConfig(({ command, isPreview }) => ({
+  base: "/funfacts/",
   server: {
     host: "0.0.0.0",
     port: 8080,

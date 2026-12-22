@@ -3,15 +3,15 @@
   "rewrites": [
     {
       "source": "/funfacts",
-      "destination": "/"
+      "destination": "https://thisisummam-funfacts.vercel.app/funfacts/"
     },
     {
       "source": "/funfacts/",
-      "destination": "/"
+      "destination": "https://thisisummam-funfacts.vercel.app/funfacts/"
     },
     {
       "source": "/funfacts/:path+",
-      "destination": "/:path+"
+      "destination": "https://thisisummam-funfacts.vercel.app/funfacts/:path+"
     }
   ]
 }
