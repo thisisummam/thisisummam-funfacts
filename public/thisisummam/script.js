@@ -195,7 +195,7 @@
       return;
     }
 
-    // Fallback gelombang radial (putih ke light, hitam ke dark)
+    // Fallback gelombang radial dua arah (putih ke light, hitam ke dark)
     themeAnimating = true;
     const baseSize = Math.max(rect.width, rect.height);
     const targetScale = ((endRadius * 2.25) / baseSize).toFixed(2);
@@ -205,31 +205,6 @@
     wave.style.setProperty("--wave-size", `${baseSize}px`);
     wave.style.setProperty("--wave-scale", targetScale);
     wave.style.setProperty("--wave-rgb", nextTheme === "light" ? "238, 243, 250" : "0, 0, 0");
-    document.body.appendChild(wave);
-
-    void wave.offsetWidth;
-    wave.classList.add("is-expanding");
-
-    window.setTimeout(() => {
-      applyTheme(nextTheme, true);
-      wave.classList.add("is-fading");
-    }, 340);
-
-    window.setTimeout(() => {
-      wave.remove();
-      themeAnimating = false;
-    }, 820);
-  }
-
-    // Fallback gelombang radial putih
-    themeAnimating = true;
-    const baseSize = Math.max(rect.width, rect.height);
-    const targetScale = ((endRadius * 2.25) / baseSize).toFixed(2);
-    const wave = document.createElement("div");
-    wave.className = "theme-wave";
-    wave.setAttribute("aria-hidden", "true");
-    wave.style.setProperty("--wave-size", `${baseSize}px`);
-    wave.style.setProperty("--wave-scale", targetScale);
     document.body.appendChild(wave);
 
     void wave.offsetWidth;
