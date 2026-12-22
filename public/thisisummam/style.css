@@ -25,6 +25,11 @@
   --d: 56px;
   --page: 46px;
   --ease: cubic-bezier(0.36, 0.06, 0.16, 1);
+  --open-tx: 16%;
+  --open-ty: -16px;
+  --open-tz: 88px;
+  --open-scale: 1.14;
+  color-scheme: dark;
   color-scheme: dark;
 }
 
@@ -278,6 +283,7 @@ html.light .icon-sun { display: block; }
 
 .book-zone {
   position: relative;
+  z-index: 2;
   width: min(960px, 100%);
   min-height: calc(var(--bh) + 46px);
   display: grid;
@@ -355,7 +361,7 @@ body.is-open .rig.landed,
 }
 
 body.is-open .rig.landed {
-  transform: rotateX(9deg) rotateY(-4deg);
+  transform: rotateX(3.5deg) rotateY(-2deg);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -375,7 +381,7 @@ body.is-open .rig.landed {
     transform: translateX(18%);
   }
   body.is-open .rig.landed:hover {
-    transform: rotateX(9deg) rotateY(-4deg);
+    transform: rotateX(3.5deg) rotateY(-2deg);
   }
 }
 
@@ -793,6 +799,8 @@ body.is-open.is-ready .next {
 }
 
 .actions-stack {
+  position: relative;
+  z-index: 6;
   display: flex;
   flex-direction: column;
   align-items: stretch;
@@ -982,6 +990,8 @@ body.is-open.is-ready .share-btn:disabled {
 }
 
 .share-note {
+  position: relative;
+  z-index: 6;
   margin: 0;
   font-size: 13px;
   font-weight: 500;
@@ -1070,12 +1080,169 @@ body.is-open.is-ready .share-btn:disabled {
     height: 28px;
     bottom: -18px;
   }
-  body.is-open .scaler { transform: translateX(14%) scale(0.78); }
+  body.is-open .scaler {
+  transform: translate3d(var(--open-tx), var(--open-ty), var(--open-tz)) scale(var(--open-scale));
+}
+}
+
+/* Desktop tinggi (mis. 1920x1080, tablet portrait) */
+@media (min-height: 960px) {
+  :root {
+    --open-ty: -36px;
+    --open-tz: 120px;
+    --open-scale: 1.24;
+  }
+}
+
+/* Laptop standar (mis. 1366x768) */
+@media (max-height: 820px) {
+  :root {
+    --open-ty: 8px;
+    --open-tz: 42px;
+    --open-scale: 1.02;
+  }
+}
+
+/* Laptop pendek (mis. 1280x720) */
+@media (max-height: 740px) {
+  :root {
+    --open-ty: 0px;
+    --open-tz: 28px;
+    --open-scale: 1;
+  }
+}
+
+@media (max-width: 720px) {
+  :root {
+    --bw: min(238px, 66vw, 34vh);
+    --d: 44px;
+    --page: 36px;
+    --open-tx: 16%;
+    --open-ty: -20px;
+    --open-tz: 56px;
+    --open-scale: 1.18;
+  }
+  /* ...aturan mobile lainnya tetap sama, hapus baris body.is-open .scaler lama... */
+}
+
+@media (max-width: 720px) and (max-height: 760px) {
+  :root {
+    --open-ty: -10px;
+    --open-tz: 32px;
+    --open-scale: 1.06;
+  }
 }
 
 @media (max-width: 420px) {
-  body.is-open .scaler { transform: translateX(12%) scale(0.72); }
+  :root {
+    --open-tx: 18%;
+    --open-ty: -16px;
+    --open-tz: 40px;
+    --open-scale: 1.12;
+  }
   .sheet { padding: 0.95rem 0.78rem 0.88rem 1.08rem; }
+}
+
+@media (max-width: 420px) and (max-height: 760px) {
+  :root {
+    --open-ty: -8px;
+    --open-tz: 20px;
+    --open-scale: 1;
+  }
+}
+
+@property --theme-r {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+html.is-theme-transitioning .ambient,
+html.is-theme-transitioning .veil,
+html.is-theme-transitioning #theme,
+html.is-theme-transitioning .lang button,
+html.is-theme-transitioning .next,
+html.is-theme-transitioning .google-btn,
+html.is-theme-transitioning .share-btn {
+  transition: none !important;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+  z-index: 1;
+}
+
+::view-transition-new(root) {
+  z-index: 2;
+}
+
+html.is-theme-transitioning::view-transition-new(root) {
+  -webkit-mask-image: radial-gradient(
+    circle at var(--theme-x, 100%) var(--theme-y, 0%),
+    #000 calc(var(--theme-r) - var(--theme-feather, 220px)),
+    rgba(0, 0, 0, 0.72) calc(var(--theme-r) - var(--theme-feather, 220px) * 0.55),
+    rgba(0, 0, 0, 0.22) calc(var(--theme-r) - var(--theme-feather, 220px) * 0.2),
+    transparent var(--theme-r)
+  );
+  mask-image: radial-gradient(
+    circle at var(--theme-x, 100%) var(--theme-y, 0%),
+    #000 calc(var(--theme-r) - var(--theme-feather, 220px)),
+    rgba(0, 0, 0, 0.72) calc(var(--theme-r) - var(--theme-feather, 220px) * 0.55),
+    rgba(0, 0, 0, 0.22) calc(var(--theme-r) - var(--theme-feather, 220px) * 0.2),
+    transparent var(--theme-r)
+  );
+  animation: theme-wave-reveal 820ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Fallback gradasi halus untuk browser tanpa View Transitions */
+.theme-wave {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: var(--wave-size, 200px);
+  height: var(--wave-size, 200px);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 999;
+  transform: translate(
+      calc(var(--theme-x, 0px) - 50%),
+      calc(var(--theme-y, 0px) - 50%)
+    )
+    scale(0.05);
+  opacity: 0.95;
+  background: radial-gradient(
+    circle,
+    #eef3fa 0%,
+    rgba(238, 243, 250, 0.94) 48%,
+    rgba(238, 243, 250, 0.45) 72%,
+    transparent 100%
+  );
+  will-change: transform, opacity;
+  transition:
+    transform 760ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 420ms ease;
+}
+
+.theme-wave.is-expanding {
+  transform: translate(
+      calc(var(--theme-x, 0px) - 50%),
+      calc(var(--theme-y, 0px) - 50%)
+    )
+    scale(var(--wave-scale, 18));
+}
+
+.theme-wave.is-fading {
+  opacity: 0;
+}
+
+@keyframes theme-wave-reveal {
+  from { --theme-r: 0px; }
+  to { --theme-r: var(--theme-end, 2200px); }
 }
 
 @media (prefers-reduced-motion: reduce) {
