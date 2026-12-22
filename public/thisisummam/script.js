@@ -898,46 +898,38 @@
     ctx.fillRect(pageX, pageTop, pageW, pageH * 0.24);
 
     // 10. Tanda kutip pembuka & teks fakta di dalam halaman buku
-    const padLeft = 58;
-    const padRight = 46;
-    const padTop = 64;
-    const padBottom = 60;
+    // Ukuran font statis, rata tengah (horizontal & vertikal), memenuhi tinggi halaman penuh
+    const padLeft = 52;
+    const padRight = 44;
+    const padTop = 44;
+    const padBottom = 38;
     const maxTextWidth = pageW - padLeft - padRight;
-    const maxTextHeight = pageH - padTop - padBottom - 54;
+    const fontSize = 30;
+    const lineHeight = Math.round(fontSize * 1.44);
 
-    let fontSize =
-      fact.length > 700 ? 22 : fact.length > 420 ? 26 : fact.length > 240 ? 31 : fact.length > 140 ? 36 : 42;
-    let lineHeight = Math.round(fontSize * 1.44);
-    let lines = [];
-
-    while (fontSize >= 17) {
-      ctx.font = `500 ${fontSize}px "Fraunces", "Iowan Old Style", Palatino, Georgia, serif`;
-      lineHeight = Math.round(fontSize * 1.44);
-      lines = wrapLines(ctx, fact, maxTextWidth);
-      if (lines.length * lineHeight <= maxTextHeight || fontSize === 17) break;
-      fontSize -= 1;
-    }
-
+    ctx.font = `500 ${fontSize}px "Fraunces", "Iowan Old Style", Palatino, Georgia, serif`;
+    const lines = wrapLines(ctx, fact, maxTextWidth);
     const textBlockH = lines.length * lineHeight;
-    const quoteMarkH = 66;
+    const quoteMarkH = 58;
     const totalContentH = quoteMarkH + textBlockH;
+    const centerX = pageX + padLeft + maxTextWidth / 2;
     const startY = Math.max(
       pageTop + padTop,
-      pageTop + (pageH - totalContentH) / 2 - 12
+      pageTop + (pageH - totalContentH) / 2
     );
 
     ctx.fillStyle = "rgba(20, 53, 122, 0.22)";
-    ctx.font = '500 108px "Fraunces", "Iowan Old Style", Palatino, Georgia, serif';
-    ctx.textAlign = "left";
+    ctx.font = '500 96px "Fraunces", "Iowan Old Style", Palatino, Georgia, serif';
+    ctx.textAlign = "center";
     ctx.textBaseline = "top";
-    ctx.fillText("“", pageX + padLeft - 8, startY - 38);
+    ctx.fillText("“", centerX, startY - 30);
 
-    let textY = startY + quoteMarkH - 8;
+    let textY = startY + quoteMarkH - 6;
     ctx.fillStyle = "#1c2433";
     ctx.font = `500 ${fontSize}px "Fraunces", "Iowan Old Style", Palatino, Georgia, serif`;
     for (const line of lines) {
-      if (textY + lineHeight > pageBottom - padBottom + 10) break;
-      ctx.fillText(line, pageX + padLeft, textY);
+      if (textY + lineHeight > pageBottom - padBottom) break;
+      ctx.fillText(line, centerX, textY);
       textY += lineHeight;
     }
     ctx.restore();
@@ -1077,9 +1069,9 @@
 
   function present(text) {
     factEl.textContent = text;
-    const long = text.length > 220;
-    sheet.classList.toggle("is-long", long);
-    factEl.style.fontSize = text.length > 460 ? "0.78rem" : text.length > 300 ? "0.86rem" : "";
+    sheet.classList.toggle("is-long", text.length > 220);
+    factEl.style.fontSize = "";
+    sheet.scrollTop = 0;
   }
 
   function prefetchIndex(idx) {
