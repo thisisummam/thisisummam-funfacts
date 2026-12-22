@@ -23,7 +23,7 @@ function Home() {
     if (host.__ummamBoot) return;
     host.__ummamBoot = true;
     const script = document.createElement("script");
-    script.src = new URL("thisisummam/script.js", document.baseURI).href;
+    script.src = "/funfacts/thisisummam/script.js";
     script.async = false;
     document.body.appendChild(script);
   }, []);

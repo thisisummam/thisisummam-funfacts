@@ -6,6 +6,10 @@
     id: {
       hint: "Ketuk buku untuk melihat fakta unik",
       next: "Lihat Fakta Unik Selanjutnya",
+      share: "Bagikan",
+      shared: "Tersalin!",
+      shareFail: "Gagal menyalin fakta.",
+      shareFooter: "Fakta unik dari thisisummam",
       preparing: "Menyiapkan fakta unik...",
       translating: "Menerjemahkan...",
       theme: "Ganti tema",
@@ -16,6 +20,10 @@
     en: {
       hint: "Tap the book to discover a fun fact",
       next: "Discover the Next Fun Fact",
+      share: "Share",
+      shared: "Copied!",
+      shareFail: "Could not copy fact.",
+      shareFooter: "Fun fact from thisisummam",
       preparing: "Preparing your next fun fact...",
       translating: "Translating...",
       theme: "Toggle theme",
@@ -29,8 +37,8 @@
   const KEY_LANG = "thisisummam.lang";
   const KEY_BAG = "thisisummam.bag";
   const KEY_ID_CACHE = "thisisummam.id_cache";
-  const OPEN_MS = 1120;
-  const CLOSE_MS = 1050;
+  const OPEN_MS = 1150;
+  const CLOSE_MS = 1150;
   const FALL_MS = 1320;
   const MAX_CACHE = 400;
 
@@ -46,6 +54,10 @@
   const live = document.getElementById("live");
   const themeBtn = document.getElementById("theme");
   const langGroup = document.querySelector(".lang");
+  const hinge = document.getElementById("hinge");
+  const cast = document.querySelector(".cast");
+  const shareBtn = document.getElementById("share");
+  const shareLabel = document.getElementById("share-label");
 
   if (!book || !rig || !hint || !next || !factEl || !sheet) return;
 
@@ -72,6 +84,8 @@
   let timer = 0;
   let token = 0;
   let currentIndex = -1;
+  let currentText = "";
+  let shareResetTimer = 0;
   let renderSeq = 0;
   let idCache = readCache();
   const inflight = new Map();
@@ -116,6 +130,7 @@
     clearHover();
   });
   next.addEventListener("click", closeBook);
+  shareBtn?.addEventListener("click", shareFact);
   themeBtn?.addEventListener("click", () => {
     play(clickSnd);
     applyTheme(theme === "dark" ? "light" : "dark", true);
@@ -133,6 +148,7 @@
     if (phase !== "falling") return;
     phase = "closed";
     rig.classList.add("landed");
+    cast?.classList.add("landed");
     if (ready) hint.classList.add("show");
   }
 
@@ -168,12 +184,44 @@
     if (idx < 0 || !facts[idx]) return;
     currentIndex = idx;
     phase = "opening";
+
+    // Tangkap transform aktif saat hover/float supaya transisi tidak melompat
+    const rigTransform = window.getComputedStyle(rig).transform;
+    const hingeTransform = hinge ? window.getComputedStyle(hinge).transform : "";
+
+    if (!reduced) {
+      rig.style.transition = "none";
+      rig.style.transform = rigTransform;
+      if (hinge && hingeTransform && hingeTransform !== "none") {
+        hinge.style.transition = "none";
+        hinge.style.transform = hingeTransform;
+      }
+    }
+
     rig.classList.add("is-locked");
     clearHover();
     renderFact(idx, lang);
     play(openSnd);
-    body.classList.add("is-open");
-    book.setAttribute("aria-expanded", "true");
+
+    const startOpen = () => {
+      if (phase !== "opening") return;
+      rig.style.transition = "";
+      rig.style.transform = "";
+      if (hinge) {
+        hinge.style.transition = "";
+        hinge.style.transform = "";
+      }
+      body.classList.add("is-open");
+      book.setAttribute("aria-expanded", "true");
+    };
+
+    if (reduced) {
+      startOpen();
+    } else {
+      void rig.offsetWidth;
+      window.requestAnimationFrame(startOpen);
+    }
+
     after(reduced ? 0 : OPEN_MS, () => {
       if (phase !== "opening") return;
       commit();
@@ -187,6 +235,7 @@
     if (phase !== "open") return;
     phase = "closing";
     renderSeq++;
+    resetShareBtn();
     play(clickSnd);
     body.classList.remove("is-ready");
     hint.textContent = STR[lang].preparing;
@@ -197,6 +246,8 @@
       if (phase !== "closing") return;
       phase = "closed";
       currentIndex = -1;
+      currentText = "";
+      if (shareBtn) shareBtn.disabled = true;
       rig.classList.remove("is-locked");
       factEl.textContent = "";
       factEl.classList.remove("is-translating");
@@ -214,6 +265,8 @@
 
     if (targetLang === "en") {
       factEl.classList.remove("is-translating");
+      currentText = item.en;
+      if (shareBtn) shareBtn.disabled = false;
       present(item.en);
       if (live) live.textContent = item.en;
       return;
@@ -222,18 +275,87 @@
     const immediate = item.id || idCache[idx];
     if (immediate) {
       factEl.classList.remove("is-translating");
+      currentText = immediate;
+      if (shareBtn) shareBtn.disabled = false;
       present(immediate);
       if (live) live.textContent = immediate;
       return;
     }
 
     factEl.classList.add("is-translating");
+    currentText = "";
+    if (shareBtn) shareBtn.disabled = true;
     present(STR.id.translating);
     const translated = await translateFact(idx);
     if (seq !== renderSeq || lang !== "id") return;
     factEl.classList.remove("is-translating");
+    currentText = translated;
+    if (shareBtn) shareBtn.disabled = !translated;
     present(translated);
     if (live) live.textContent = translated;
+  }
+
+  async function shareFact() {
+    if (!currentText || phase !== "open") return;
+    play(clickSnd);
+    const copy = STR[lang];
+    const url = window.location.href;
+    const shareText = `"${currentText}"\n\n— ${copy.shareFooter}`;
+
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: "thisisummam — Random Fun Facts",
+          text: shareText,
+          url
+        });
+        return;
+      } catch (err) {
+        if (err && err.name === "AbortError") return;
+      }
+    }
+
+    const fallbackText = `${shareText}\n${url}`;
+    const ok = await copyText(fallbackText);
+    if (!shareBtn || !shareLabel) return;
+    window.clearTimeout(shareResetTimer);
+    if (ok) {
+      shareBtn.classList.add("is-copied");
+      shareLabel.textContent = copy.shared;
+      if (live) live.textContent = copy.shared;
+    } else {
+      if (live) live.textContent = copy.shareFail;
+    }
+    shareResetTimer = window.setTimeout(resetShareBtn, 2000);
+  }
+
+  function resetShareBtn() {
+    window.clearTimeout(shareResetTimer);
+    if (shareBtn) shareBtn.classList.remove("is-copied");
+    if (shareLabel) shareLabel.textContent = STR[lang].share;
+  }
+
+  async function copyText(text) {
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(text);
+        return true;
+      }
+    } catch (err) {}
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand("copy");
+      document.body.removeChild(ta);
+      return ok;
+    } catch (err) {
+      return false;
+    }
   }
 
   function present(text) {
@@ -425,6 +547,8 @@
     if (themeBtn) themeBtn.setAttribute("aria-label", copy.theme);
     book.setAttribute("aria-label", copy.hint);
     next.textContent = copy.next;
+    if (shareLabel && !shareBtn?.classList.contains("is-copied")) shareLabel.textContent = copy.share;
+    if (shareBtn) shareBtn.setAttribute("aria-label", copy.share);
     if (phase === "closed" || phase === "falling") hint.textContent = ready || phase === "falling" ? copy.hint : hint.textContent;
     if (phase === "closing") hint.textContent = copy.preparing;
     if ((phase === "open" || phase === "opening") && currentIndex >= 0) {

@@ -6,6 +6,7 @@ import { routeTree } from "./routeTree.gen";
 export function getRouter() {
   return createRouter({
     routeTree,
+    basepath: "/funfacts",
     rewrite: previewPathRewrite(),
     defaultErrorComponent: AppErrorComponent,
   });

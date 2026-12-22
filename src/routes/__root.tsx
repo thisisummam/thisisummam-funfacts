@@ -11,7 +11,10 @@ export const Route = createRootRoute({
       { title: APP_NAME },
       { name: "theme-color", content: "#000000" },
     ],
-    links: [{ rel: "stylesheet", href: appCss }, { rel: "icon", type: "image/svg+xml", href: "/favicon.svg" }],
+    links: [
+      { rel: "stylesheet", href: appCss },
+      { rel: "icon", type: "image/svg+xml", href: "https://thisisummam-funfacts.vercel.app/favicon.svg" },
+    ],
   }),
   component: () => (
     <html lang="id" suppressHydrationWarning>

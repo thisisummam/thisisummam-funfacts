@@ -60,7 +60,18 @@
       </div>
     </div>
     <p class="hint" id="hint">Ketuk buku untuk melihat fakta unik</p>
-    <button type="button" class="next" id="next">Lihat Fakta Unik Selanjutnya</button>
+    <div class="actions">
+      <button type="button" class="next" id="next">Lihat Fakta Unik Selanjutnya</button>
+      <button type="button" class="share" id="share" aria-label="Bagikan fakta ini" disabled>
+        <svg class="icon icon-share" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="18" cy="5" r="3"/>
+          <circle cx="6" cy="12" r="3"/>
+          <circle cx="18" cy="19" r="3"/>
+          <path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/>
+        </svg>
+        <span id="share-label">Bagikan</span>
+      </button>
+    </div>
     <p class="sr" id="live" aria-live="polite"></p>
   </main>
   <script src="script.js"></script>

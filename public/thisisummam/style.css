@@ -309,10 +309,16 @@ html.light .cast {
     radial-gradient(ellipse 72% 68% at 50% 50%, rgba(47, 116, 255, 0.14), transparent 76%);
 }
 
-body.is-open .cast {
+.cast.landed {
+  animation: none;
+  opacity: 1;
+  transform: scale(1);
+  transition: transform 1.15s var(--ease), opacity 1.15s ease;
+}
+
+body.is-open .cast.landed {
   opacity: 0.78;
   transform: scaleX(1.32) scaleY(1.05);
-  transition: transform 0.9s var(--ease), opacity 0.9s ease;
 }
 
 .scaler,
@@ -325,7 +331,7 @@ body.is-open .cast {
 }
 
 .scaler {
-  transition: transform 1.05s var(--ease);
+  transition: transform 1.15s var(--ease);
 }
 
 body.is-open .scaler {
@@ -340,7 +346,7 @@ body.is-open .scaler {
 /* Efek hidup: buku sedikit mengambang lembut saat tertutup */
 .rig.landed {
   animation: float-idle 5.8s ease-in-out infinite;
-  transition: transform 1.05s var(--ease);
+  transition: transform 1.15s var(--ease);
 }
 
 body.is-open .rig.landed,
@@ -797,6 +803,78 @@ body.is-open.is-ready .next {
     0 0 26px rgba(70, 140, 255, 0.9);
 }
 
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  max-width: min(94vw, 34rem);
+}
+
+.share {
+  appearance: none;
+  min-height: 52px;
+  padding: 0 20px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1.5px solid var(--pill-border);
+  background: var(--pill);
+  color: var(--pill-text);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(8px);
+  transition:
+    opacity 0.4s ease,
+    transform 0.4s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    background 0.2s ease;
+}
+
+.share:hover:not(:disabled) {
+  border-color: var(--active-ring);
+  box-shadow: 0 0 18px rgba(70, 140, 255, 0.35);
+}
+
+.share:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.share:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.share.is-copied {
+  border-color: #6aa2ff;
+  color: #ffffff;
+  background: linear-gradient(180deg, #2a6bff 0%, #1747c4 100%);
+  box-shadow:
+    0 0 0 1px #8eb6ff,
+    0 0 18px rgba(70, 140, 255, 0.72);
+}
+
+body.is-open.is-ready .share {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: none;
+}
+
+.share:focus-visible {
+  outline: 2px solid var(--active-ring);
+  outline-offset: 3px;
+}
+
 .sr {
   position: absolute;
   width: 1px;
@@ -843,6 +921,11 @@ body.is-open.is-ready .next {
     max-width: 18rem;
   }
   .next { font-size: 14px; }
+  .share {
+    min-height: 48px;
+    padding: 0 16px;
+    font-size: 14px;
+  }
   .fact { font-size: 1rem; }
   .pages::after {
     width: 12px;
@@ -870,6 +953,7 @@ body.is-open.is-ready .next {
   .rig.landed,
   .hinge,
   .next,
+  .share,
   .hint,
   .veil,
   .cast,
