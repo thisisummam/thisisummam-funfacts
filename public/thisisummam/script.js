@@ -7,6 +7,7 @@
       hint: "Ketuk buku untuk melihat fakta unik",
       next: "Lihat Fakta Unik Selanjutnya",
       share: "Bagikan",
+      shareFact: "Bagikan fakta ini",
       shareDone: "Gambar disimpan & caption disalin",
       shareError: "Gagal membuat gambar. Coba lagi.",
       preparing: "Menyiapkan fakta unik...",
@@ -23,6 +24,7 @@
       hint: "Tap the book to discover a fun fact",
       next: "Discover the Next Fun Fact",
       share: "Share",
+      shareFact: "Share this fact",
       shareDone: "Image saved & caption copied",
       shareError: "Could not create image. Try again.",
       preparing: "Preparing your next fun fact...",
@@ -63,6 +65,7 @@
   const hinge = document.getElementById("hinge");
   const cast = document.querySelector(".cast");
   const shareBtn = document.getElementById("share");
+  const shareTextEl = document.getElementById("share-text");
   const shareNoteEl = document.getElementById("share-note");
   const googleBtn = document.getElementById("google-lookup");
   const googleBtnText = document.getElementById("google-lookup-text");
@@ -858,6 +861,7 @@
       shareBtn.setAttribute("aria-label", copy.share);
       shareBtn.setAttribute("title", copy.share);
     }
+    if (shareTextEl) shareTextEl.textContent = copy.shareFact;
     if (phase === "closed" || phase === "falling") hint.textContent = ready || phase === "falling" ? copy.hint : hint.textContent;
     if (phase === "closing") hint.textContent = copy.preparing;
     if ((phase === "open" || phase === "opening") && currentIndex >= 0) {
