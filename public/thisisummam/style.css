@@ -803,12 +803,97 @@ body.is-open.is-ready .next {
     0 0 26px rgba(70, 140, 255, 0.9);
 }
 
+.actions-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+  max-width: min(94vw, 34rem);
+}
+
 .actions {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 10px;
-  max-width: min(94vw, 34rem);
+  width: 100%;
+}
+
+.google-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 46px;
+  padding: 0 20px;
+  border-radius: 999px;
+  border: 1.5px solid var(--pill-border);
+  background: var(--pill);
+  color: var(--pill-text);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: 0 0 14px rgba(40, 110, 255, 0.22);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(8px);
+  transition:
+    opacity 0.4s ease,
+    transform 0.4s ease,
+    border-color 180ms ease,
+    box-shadow 180ms ease,
+    background 180ms ease;
+}
+
+.google-btn[hidden] {
+  display: none;
+}
+
+html[data-theme="light"] .google-btn,
+html.light .google-btn {
+  background: #ffffff;
+  border-color: #b7cef2;
+  color: #162033;
+  box-shadow: 0 4px 14px rgba(47, 116, 255, 0.14);
+}
+
+body.is-open.is-ready .google-btn:not([hidden]) {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: none;
+}
+
+.google-btn:hover {
+  border-color: var(--active-ring);
+  box-shadow:
+    0 0 0 1px rgba(142, 182, 255, 0.4),
+    0 0 20px rgba(70, 140, 255, 0.48);
+}
+
+.google-btn:active {
+  transform: scale(0.985);
+}
+
+.google-btn:focus-visible {
+  outline: 2px solid var(--active-ring);
+  outline-offset: 3px;
+}
+
+.icon-google {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+
+.google-btn-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .share-btn {
@@ -966,8 +1051,12 @@ body.is-open.is-ready .share-btn:disabled {
     font-size: 14px;
     max-width: 18rem;
   }
-  .actions {
+  .actions-stack {
     width: min(100%, 420px);
+  }
+  .google-btn {
+    font-size: 13.5px;
+    padding: 0 16px;
   }
   .next {
     flex: 1;
@@ -1001,6 +1090,7 @@ body.is-open.is-ready .share-btn:disabled {
   .hinge,
   .next,
   .share-btn,
+  .google-btn,
   .hint,
   .veil,
   .cast,

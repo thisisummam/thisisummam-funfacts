@@ -14,7 +14,10 @@
       theme: "Ganti tema",
       lang: "Bahasa",
       error: "Fakta tidak dapat dimuat.",
-      empty: "Tidak ada fakta yang ditemukan."
+      empty: "Tidak ada fakta yang ditemukan.",
+      whoPrefix: "Siapa ",
+      whatPrefix: "Apa Itu ",
+      lookupSuffix: "?"
     },
     en: {
       hint: "Tap the book to discover a fun fact",
@@ -27,7 +30,10 @@
       theme: "Toggle theme",
       lang: "Language",
       error: "Facts could not be loaded.",
-      empty: "No facts were found."
+      empty: "No facts were found.",
+      whoPrefix: "Who is ",
+      whatPrefix: "What is ",
+      lookupSuffix: "?"
     }
   };
 
@@ -40,6 +46,7 @@
   const FALL_MS = 1320;
   const MAX_CACHE = 400;
   const SHARE_URL = "https://thisisummam.vercel.app/funfacts/";
+  const FACT_ENTITIES = {"idAnimals":{"Aardvark":"Aardvark","Aardwolf":"Aardwolf","African Wild Dog":"Anjing Liar Afrika","Alligator":"Aligator","Alpaca":"Alpaka","American Badger":"Musang Amerika","Anaconda":"Anakonda","Andalusian Horse":"Kuda Andalusia","Ant":"Semut","Anteater":"Trenggiling","Antelope":"Antelop","Arctic Fox":"Rubah Arktik","Armadillo":"Armadillo","Atlantic Wolffish":"Ikan Serigala Atlantik","Australian Box Jellyfish":"Ubur-ubur Kotak Australia","Axolotl":"Axolotl","Aye-aye":"Aye-aye","Babirusa":"Babirusa","Baboon":"Babun","Badger":"Musang Badger","Bald Eagle":"Elang Botak","Barracuda":"Barakuda","Bat":"Kelelawar","Bat-Eared Fox":"Rubah Telinga Kelelawar","Beaver":"Berang-berang","Bee":"Lebah","Beluga Whale":"Paus Beluga","Binturong":"Binturong","Bison":"Bison","Black Bear":"Beruang Hitam","Black Mamba":"Mamba Hitam","Blanket Octopus":"Gurita Selimut","Blue Whale":"Paus Biru","Blue-Footed Booby":"Angsa Batu Kaki Biru","Blue-Tongued Skink":"Kadal Lidah Biru","Bonobo":"Bonobo","Buffalo":"Kerbau","Bumblebee Bat":"Kelelawar Lebah","Caiman":"Kaiman","Camel":"Unta","Cape Buffalo":"Kerbau Afrika","Capybara":"Kapibara","Caracal":"Karakal","Caribou":"Karibu","Cat":"Kucing","Cheetah":"Cheetah","Chimpanzee":"Simpanse","Chinchilla":"Chinchilla","Clouded Leopard":"Macan Dahan","Coati":"Koati","Cockroach":"Kecoak","Coconut Crab":"Kepiting Kelapa","Colossal Squid":"Cumi-cumi Kolosal","Common Cobra":"Kobra","Cougar":"Puma","Cow":"Sapi","Coyote":"Koyote","Crocodile":"Buaya","Crow":"Gagak","Degu":"Degu","Dementor Wasp":"Tawon Dementor","Dingo":"Dingo","Dog":"Anjing","Dolphin":"Lumba-lumba","Donkey":"Keledai","Duck":"Bebek","Dugong":"Dugong","Eagle":"Elang","Earthworm":"Cacing Tanah","Echidna":"Ekidna","Electric Eel":"Belut Listrik","Elephant":"Gajah","Elk":"Rusa Elk","Emu":"Emu","Fainting Goat":"Kambing Pingsan","Fennec Fox":"Rubah Fennec","Ferret":"Musang Ferret","Flamingo":"Flamingo","Flying Fish":"Ikan Terbang","Flying Snake":"Ular Terbang","Fossa":"Fossa","Fox":"Rubah","Frog":"Katak","Gazelle":"Gazel","Gecko":"Tokek","Gerenuk":"Gerenuk","Giant African Millipede":"Kaki Seribu Raksasa Afrika","Giant Anteater":"Pemakan Semut Raksasa","Giant Centipede":"Lipan Raksasa","Giant Forest Scorpion":"Kalajengking Hutan Raksasa","Giant Fossa":"Fossa Raksasa","Giant Hornet":"Lebah Raksasa Asia","Giant Panda":"Panda Raksasa","Giant Squid":"Cumi-cumi Raksasa","Giraffe":"Jerapah","Goat":"Kambing","Golden Retriever":"Golden Retriever","Goliath Beetle":"Kumbang Goliat","Gorilla":"Gorila","Great White Shark":"Hiu Putih Besar","Green Anaconda":"Anakonda Hijau","Greenland Shark":"Hiu Greenland","Grizzly Bear":"Beruang Grizzly","Groundhog":"Marmot Tanah","Guinea Pig":"Marmot","Hammer-Headed Bat":"Kelelawar Kepala Martil","Hammerhead Shark":"Hiu Martil","Hamster":"Hamster","Harpy Eagle":"Elang Harpy","Hedgehog":"Landak Mini","Helmeted Hornbill":"Rangkong Gading","Hercules Beetle":"Kumbang Herkules","Hippopotamus":"Kuda Nil","Honey Badger":"Musang Madu","Horned Lizard":"Kadal Bertanduk","Horse":"Kuda","Hummingbird":"Burung Kolibri","Humpback Whale":"Paus Bungkuk","Hyena":"Hiena","Iguana":"Iguana","Impala":"Impala","Jaguar":"Jaguar","Jellyfish":"Ubur-ubur","Kangaroo":"Kanguru","Killer Whale":"Paus Orca","King Cobra":"King Kobra","Koala":"Koala","Komodo Dragon":"Komodo","Lemur":"Lemur","Leopard":"Macan Tutul","Lion":"Singa","Lizard":"Kadal","Llama":"Llama","Lobster":"Lobster","Lynx":"Lynx","Manatee":"Manatee","Manta Ray":"Pari Manta","Meerkat":"Meerkat","Mongoose":"Garangan","Monkey":"Monyet","Moose":"Rusa Besar","Mosquito":"Nyamuk","Naked Mole-Rat":"Tikus Mondok Telanjang","Narwhal":"Narwhal","Octopus":"Gurita","Opossum":"Opossum","Orangutan":"Orangutan","Ostrich":"Burung Unta","Otter":"Berang-berang","Owl":"Burung Hantu","Peacock":"Merak","Pelican":"Burung Pelikan","Penguin":"Penguin","Pig":"Babi","Platypus":"Platipus","Pocket Gopher":"Tikus Kantung","Polar Bear":"Beruang Kutub","Porcupine":"Landak","Praying Mantis":"Belalang Sembah","Rabbit":"Kelinci","Raccoon":"Rakun","Rattlesnake":"Ular Derik","Red Fox":"Rubah Merah","Red Panda":"Panda Merah","Reindeer":"Rusa Kutub","Rhinoceros":"Badak","River Otter":"Berang-berang Sungai","Scorpion":"Kalajengking","Sea Horse":"Kuda Laut","Sea Lion":"Singa Laut","Sea Otter":"Berang-berang Laut","Seal":"Anjing Laut","Serval":"Serval","Shark":"Hiu","Sheep":"Domba","Shrimp":"Udang","Silky Anteater":"Pemakan Semut Sutra","Skunk":"Sigung","Sloth":"Kungkang","Snail":"Siput","Snake":"Ular","Snow Leopard":"Macan Tutul Salju","Sperm Whale":"Paus Sperma","Spider":"Laba-laba","Squid":"Cumi-cumi","Squirrel":"Tupai","Starfish":"Bintang Laut","Sun Bear":"Beruang Madu","Swan":"Angsa","Tapir":"Tapir","Tarsier":"Tarsius","Tasmanian Devil":"Tasmanian Devil","Termite":"Rayap","Tiger":"Harimau","Toad":"Kodok","Tortoise":"Kura-kura Darat","Toucan":"Burung Tukan","Turkey":"Kalkun","Turtle":"Penyu","Vampire Bat":"Kelelawar Vampir","Vulture":"Burung Hering","Walrus":"Walrus","Wasp":"Tawon","Weasel":"Cerpelai","Whale":"Paus","Whale Shark":"Hiu Paus","Wildebeest":"Wildebeest","Wolf":"Serigala","Wolverine":"Wolverine","Wombat":"Wombat","Zebra":"Zebra"},"ranges":[[0,7,"Aardvark"],[8,11,"African Wild Dog"],[12,18,"Andalusian Horse"],[19,20,"Giant Anteater"],[21,21,"Anteater"],[22,22,"Giant Anteater"],[23,23,"Silky Anteater"],[24,24,"Anteater"],[25,25,"Giant Anteater"],[26,26,"Anteater"],[27,32,"Armadillo"],[33,33,"Baboon"],[34,34,"Monkey"],[35,40,"Baboon"],[41,46,"Badger"],[47,50,"Bat"],[51,51,"Vampire Bat"],[52,53,"Bat"],[54,54,"Eagle"],[55,55,"Bat"],[56,56,"Mosquito"],[57,57,"Bat"],[58,60,"Beaver"],[61,61,"Grizzly Bear"],[62,65,"Beaver"],[66,69,"Black Bear"],[70,70,"Polar Bear"],[71,72,"Black Bear"],[73,81,"Bonobo"],[82,83,"Bison"],[84,85,"Buffalo"],[86,86,"Bison"],[87,88,"Buffalo"],[89,90,"Bison"],[91,97,"Camel"],[98,98,"Cape Buffalo"],[99,99,"Buffalo"],[100,100,"Cape Buffalo"],[101,101,"Buffalo"],[102,105,"Cape Buffalo"],[106,111,"Caracal"],[112,119,"Cat"],[120,126,"Cheetah"],[127,134,"Chimpanzee"],[135,141,"Chinchilla"],[142,147,"Coati"],[148,154,"Cougar"],[155,155,"Coyote"],[156,156,"Badger"],[157,157,"Coyote"],[158,158,"Chinchilla"],[159,163,"Degu"],[164,171,"Dingo"],[172,179,"Dog"],[180,180,"Wolf"],[181,181,"Dolphin"],[182,182,"Killer Whale"],[183,186,"Dolphin"],[187,194,"Echidna"],[195,198,"Elephant"],[199,201,"Elk"],[202,202,"Cow"],[203,207,"Elk"],[208,208,"Fossa"],[209,210,"Lemur"],[211,213,"Fossa"],[214,214,"Red Fox"],[215,219,"Fox"],[220,223,"Giraffe"],[224,224,"Cow"],[225,227,"Giraffe"],[228,235,"Gorilla"],[236,241,"Grizzly Bear"],[242,248,"Groundhog"],[249,254,"Hamster"],[255,260,"Hedgehog"],[261,268,"Hippopotamus"],[269,271,"Honey Badger"],[272,272,"Badger"],[273,273,"Honey Badger"],[274,274,"Donkey"],[275,280,"Horse"],[281,284,"Hyena"],[285,291,"Jaguar"],[292,299,"Kangaroo"],[300,304,"Killer Whale"],[305,305,"Whale"],[306,307,"Killer Whale"],[308,315,"Koala"],[316,319,"Lemur"],[320,321,"Aye-aye"],[322,323,"Lemur"],[324,325,"Leopard"],[326,326,"Cheetah"],[327,333,"Leopard"],[334,335,"Lion"],[336,336,"Jaguar"],[337,338,"Cat"],[339,339,"Lion"],[340,345,"Llama"],[346,348,"Alpaca"],[349,353,"Manatee"],[354,354,"Elephant"],[355,357,"Manatee"],[358,364,"Meerkat"],[365,366,"Mongoose"],[367,367,"Meerkat"],[368,372,"Mongoose"],[373,378,"Monkey"],[379,386,"Moose"],[387,392,"Horse"],[393,396,"Giraffe"],[397,398,"Cow"],[399,399,"Fox"],[400,402,"Opossum"],[403,403,"Kangaroo"],[404,406,"Opossum"],[407,414,"Orangutan"],[415,415,"Otter"],[416,416,"River Otter"],[417,417,"Sea Otter"],[418,418,"Otter"],[419,422,"Sea Otter"],[423,423,"Otter"],[424,427,"Giant Panda"],[428,435,"Pig"],[436,442,"Polar Bear"],[443,450,"Porcupine"],[451,451,"Monkey"],[452,457,"Dog"],[458,466,"Rabbit"],[467,474,"Raccoon"],[475,475,"Caribou"],[476,477,"Reindeer"],[478,478,"Moose"],[479,479,"Reindeer"],[480,480,"Caribou"],[481,486,"Rhinoceros"],[487,487,"Horse"],[488,488,"Seal"],[489,489,"Cow"],[490,490,"Seal"],[491,491,"Elephant"],[492,493,"Seal"],[494,502,"Sea Lion"],[503,508,"Serval"],[509,509,"Lion"],[510,513,"Skunk"],[514,515,"Owl"],[516,516,"Bee"],[517,517,"Skunk"],[518,519,"Sloth"],[520,520,"Elephant"],[521,525,"Sloth"],[526,532,"Snow Leopard"],[533,538,"Squirrel"],[539,547,"Tarsier"],[548,552,"Tasmanian Devil"],[553,559,"Tiger"],[560,567,"Walrus"],[568,572,"Killer Whale"],[573,573,"Whale"],[574,580,"Wildebeest"],[581,587,"Wolf"],[588,588,"Moose"],[589,589,"Wolf"],[590,596,"Wolverine"],[597,597,"Wombat"],[598,598,"Koala"],[599,603,"Wombat"],[604,604,"Kangaroo"],[605,608,"Wombat"],[609,611,"Zebra"],[612,624,"Aardvark"],[625,628,"Aardwolf"],[629,629,"Termite"],[630,636,"Aardwolf"],[637,639,"Alligator"],[640,640,"Crocodile"],[641,659,"Alligator"],[660,667,"Goat"],[668,668,"Killer Whale"],[669,683,"Arctic Fox"],[684,697,"Armadillo"],[698,702,"Giant Hornet"],[703,703,"Bee"],[704,704,"Giant Hornet"],[705,706,"Bee"],[707,707,"Wasp"],[708,709,"Giant Hornet"],[710,737,"Atlantic Wolffish"],[738,738,"Snake"],[739,755,"Axolotl"],[756,768,"Aye-aye"],[769,783,"Babirusa"],[784,797,"Baboon"],[798,810,"Bald Eagle"],[811,811,"Eagle"],[812,812,"Bald Eagle"],[813,813,"Turkey"],[814,814,"Bald Eagle"],[815,836,"Barracuda"],[837,842,"Jellyfish"],[843,848,"Shark"],[849,852,"Bat-Eared Fox"],[853,853,"Hyena"],[854,860,"Bat-Eared Fox"],[861,866,"Vulture"],[867,867,"Tortoise"],[868,874,"Vulture"],[875,892,"Beaver"],[893,900,"Beluga Whale"],[901,903,"Whale"],[904,910,"Beluga Whale"],[911,914,"Rabbit"],[915,917,"Red Fox"],[918,922,"Binturong"],[923,923,"Cat"],[924,933,"Binturong"],[934,944,"Bison"],[945,954,"Rhinoceros"],[955,955,"Rattlesnake"],[956,956,"Spider"],[957,957,"Horse"],[958,970,"Spider"],[971,979,"Blanket Octopus"],[980,992,"Frog"],[993,1010,"Blue-Footed Booby"],[1011,1018,"Jellyfish"],[1019,1028,"Blue-Tongued Skink"],[1029,1051,"Blue Whale"],[1052,1059,"Whale"],[1060,1060,"Beluga Whale"],[1061,1061,"Whale"],[1062,1062,"Killer Whale"],[1063,1064,"Whale"],[1065,1071,"Australian Box Jellyfish"],[1072,1072,"Jellyfish"],[1073,1074,"Turtle"],[1075,1079,"Australian Box Jellyfish"],[1080,1085,"Ant"],[1086,1089,"Shark"],[1090,1090,"Crocodile"],[1091,1099,"Shark"],[1100,1101,"Alligator"],[1102,1114,"Caiman"],[1115,1134,"Camel"],[1135,1135,"Capybara"],[1136,1136,"Guinea Pig"],[1137,1146,"Capybara"],[1147,1163,"Caracal"],[1164,1183,"Cheetah"],[1184,1198,"Coati"],[1199,1219,"Coconut Crab"],[1220,1222,"Squid"],[1223,1234,"Colossal Squid"],[1235,1235,"Lemur"],[1236,1239,"Bat"],[1240,1245,"Squirrel"],[1246,1248,"Eagle"],[1249,1254,"Cougar"],[1255,1255,"Cheetah"],[1256,1257,"Cougar"],[1258,1261,"Crocodile"],[1262,1263,"Alligator"],[1264,1279,"Crocodile"],[1280,1289,"Bee"],[1290,1293,"Dementor Wasp"],[1294,1295,"Cockroach"],[1296,1296,"Dementor Wasp"],[1297,1333,"Dolphin"],[1334,1343,"Ant"],[1344,1345,"Dugong"],[1346,1346,"Cow"],[1347,1360,"Dugong"],[1361,1374,"Octopus"],[1375,1388,"Earthworm"],[1389,1405,"Echidna"],[1406,1417,"Snake"],[1418,1429,"Electric Eel"],[1430,1452,"Elephant"],[1453,1467,"Penguin"],[1468,1468,"Killer Whale"],[1469,1469,"Penguin"],[1470,1473,"Fainting Goat"],[1474,1474,"Goat"],[1475,1475,"Fainting Goat"],[1476,1476,"Goat"],[1477,1481,"Fainting Goat"],[1482,1482,"Goat"],[1483,1486,"Fainting Goat"],[1487,1495,"Goat"],[1496,1511,"Flamingo"],[1512,1521,"Flying Fish"],[1522,1526,"Fox"],[1527,1527,"Bat"],[1528,1536,"Fox"],[1537,1539,"Flying Snake"],[1540,1540,"Snake"],[1541,1552,"Flying Snake"],[1553,1557,"Squirrel"],[1558,1568,"Fossa"],[1569,1569,"Cat"],[1570,1574,"Fossa"],[1575,1575,"Giant Fossa"],[1576,1577,"Fossa"],[1578,1579,"Jellyfish"],[1580,1588,"Shark"],[1589,1589,"Antelope"],[1590,1608,"Gerenuk"],[1609,1609,"Shark"],[1610,1610,"Elephant"],[1611,1622,"Shark"],[1623,1632,"Giant African Millipede"],[1633,1633,"Giant Anteater"],[1634,1634,"Anteater"],[1635,1644,"Giant Anteater"],[1645,1655,"Giant Centipede"],[1656,1671,"Pig"],[1672,1672,"Baboon"],[1673,1680,"Giant Forest Scorpion"],[1681,1692,"Spider"],[1693,1718,"Giant Panda"],[1719,1728,"Giant Squid"],[1729,1737,"Sperm Whale"],[1738,1751,"Giraffe"],[1752,1763,"Shark"],[1764,1775,"Goliath Beetle"],[1776,1784,"Spider"],[1785,1785,"Praying Mantis"],[1786,1786,"Spider"],[1787,1798,"Tiger"],[1799,1799,"Crocodile"],[1800,1801,"Pocket Gopher"],[1802,1803,"Hamster"],[1804,1808,"Pocket Gopher"],[1809,1809,"Snake"],[1810,1811,"Pocket Gopher"],[1812,1834,"Gorilla"],[1835,1835,"Great White Shark"],[1836,1836,"Shark"],[1837,1848,"Great White Shark"],[1849,1850,"Shark"],[1851,1851,"Killer Whale"],[1852,1857,"Great White Shark"],[1858,1861,"Greenland Shark"],[1862,1862,"Polar Bear"],[1863,1866,"Greenland Shark"],[1867,1880,"Green Anaconda"],[1881,1898,"Grizzly Bear"],[1899,1899,"Wolf"],[1900,1902,"Grizzly Bear"],[1903,1909,"Pelican"],[1910,1910,"Shark"],[1911,1912,"Pelican"],[1913,1913,"Shark"],[1914,1924,"Hammerhead Shark"],[1925,1933,"Hammer-Headed Bat"],[1934,1943,"Harpy Eagle"],[1944,1954,"Hedgehog"],[1955,1955,"Earthworm"],[1956,1965,"Hedgehog"],[1966,1978,"Helmeted Hornbill"],[1979,1988,"Hercules Beetle"],[1989,1996,"Hippopotamus"]],"extra":{"1991":["p","Pablo Escobar"],"2000":["a","Bumblebee Bat"],"2002":["a","Narwhal"],"2006":["a","Penguin"],"2013":["a","Ant"],"2026":["p","John F. Kennedy"],"2033":["a","Cat"],"2035":["p","William Shakespeare"],"2037":["p","Dwight D. Eisenhower"],"2038":["a","Crocodile"],"2043":["a","Lobster"],"2044":["a","Cat"],"2047":["a","Cat"],"2049":["a","Octopus"],"2050":["a","Flamingo"],"2056":["a","Bee"],"2061":["a","Armadillo"],"2067":["a","Crow"],"2070":["a","Bumblebee Bat"],"2072":["a","Porcupine"],"2074":["a","Gorilla"],"2081":["a","Grizzly Bear"],"2087":["a","Giant Anteater"],"2089":["a","Giant Panda"],"2097":["p","Stephen Hawking"],"2103":["p","Richard Thomas"],"2106":["a","Giant Panda"],"2112":["p","Nikola Tesla"],"2116":["p","Shakira"],"2123":["a","Elephant"],"2126":["a","Spider"],"2131":["p","Stephen Hawking"],"2144":["a","Scorpion"],"2152":["a","Horse"],"2154":["a","Ostrich"],"2157":["p","Elvis Presley"],"2158":["a","Jellyfish"],"2159":["a","Common Cobra"],"2163":["p","Abraham Lincoln"],"2169":["p","Charles Osborne"],"2171":["a","Snail"],"2182":["a","Goat"],"2183":["a","Penguin"],"2189":["p","Pablo Picasso"],"2193":["a","Shrimp"],"2198":["a","Shrimp"],"2208":["a","Spider"],"2209":["a","Dolphin"],"2210":["p","Thomas Jefferson"],"2216":["a","Elephant"],"2218":["a","Horse"],"2219":["p","Marie Curie"],"2224":["a","Fox"],"2225":["p","William Shakespeare"],"2229":["a","Wolf"],"2234":["a","Turtle"],"2257":["a","Cat"],"2269":["a","Tiger"],"2277":["a","Lion"],"2279":["a","Cow"],"2280":["p","Napoleon Bonaparte"],"2281":["a","Camel"],"2287":["a","Mosquito"],"2293":["a","Elephant"],"2294":["a","Camel"],"2296":["a","Giraffe"],"2298":["a","Cat"],"2303":["a","Bat"],"2307":["a","Starfish"],"2315":["a","Cat"],"2318":["a","Crocodile"],"2322":["a","Cow"],"2323":["a","Opossum"],"2326":["p","Ronald Reagan"],"2328":["a","Cat"],"2329":["p","Albert Einstein"],"2340":["a","Pig"],"2344":["a","Cow"],"2346":["p","William Shakespeare"],"2348":["a","Spider"],"2349":["a","Frog"],"2351":["a","Horse"],"2353":["p","Wolfgang Amadeus Mozart"],"2365":["a","Donkey"],"2374":["a","Jellyfish"],"2375":["p","Leonardo da Vinci"],"2377":["a","Alligator"],"2378":["a","Cow"],"2384":["a","Polar Bear"],"2385":["a","Crow"],"2388":["p","Michael Jordan"],"2389":["p","Michael Jordan"],"2390":["a","Owl"],"2392":["p","Leonardo da Vinci"],"2396":["a","Duck"],"2399":["a","Dog"],"2401":["a","Alligator"],"2405":["a","Shark"],"2412":["a","Wombat"],"2416":["a","Shark"],"2420":["p","Cleopatra"],"2422":["a","Lobster"],"2424":["a","Crocodile"],"2426":["a","Polar Bear"],"2432":["a","Bee"],"2433":["a","Owl"],"2437":["a","Koala"],"2440":["a","Sea Horse"],"2441":["a","Hedgehog"],"2443":["a","Sloth"],"2450":["a","Dolphin"],"2452":["a","Platypus"],"2457":["a","Elephant"],"2460":["a","Penguin"],"2463":["a","Jellyfish"],"2467":["a","Cat"],"2470":["a","Shrimp"],"2475":["a","Hippopotamus"],"2477":["a","Giant Panda"],"2481":["a","Sea Otter"],"2484":["a","Bee"],"2490":["a","Kangaroo"],"2494":["a","Crow"],"2496":["a","Rhinoceros"],"2498":["a","Hummingbird"],"2500":["a","Baboon"],"2502":["a","Bee"],"2506":["a","Giraffe"],"2508":["a","Starfish"],"2510":["a","Mosquito"],"2512":["a","Turtle"],"2514":["a","Camel"],"2516":["a","Leopard"],"2518":["a","Owl"],"2520":["a","Shark"],"2522":["a","Shrimp"],"2530":["a","Flamingo"],"2532":["a","Peacock"],"2534":["a","Spider"],"2536":["a","Eagle"],"2538":["a","Ant"],"2542":["a","Penguin"],"2544":["a","Cat"],"2548":["a","Whale"],"2554":["a","Bat"],"2556":["a","Wolf"],"2558":["a","Snail"],"2562":["a","Hummingbird"],"2564":["a","Horse"],"2568":["a","Cow"],"2570":["a","Cheetah"],"2574":["a","Alligator"],"2576":["a","Elephant"],"2580":["a","Lion"],"2582":["a","Arctic Fox"],"2586":["a","Polar Bear"],"2588":["a","Monkey"],"2590":["a","Hummingbird"],"2594":["a","Sea Horse"],"2596":["a","Sheep"],"2600":["a","Ant"],"2602":["a","Turtle"],"2604":["a","Bee"],"2606":["a","Otter"],"2612":["a","Dolphin"],"2614":["a","Sloth"],"2616":["a","Penguin"],"2618":["a","Donkey"],"2620":["a","Seal"],"2622":["a","Jaguar"],"2624":["a","Otter"],"2626":["a","Axolotl"],"2628":["a","Meerkat"],"2630":["a","Flamingo"],"2632":["a","Kangaroo"],"2634":["a","Peacock"],"2636":["a","Zebra"],"2640":["a","Giraffe"],"2642":["a","Penguin"],"2644":["a","Hippopotamus"],"2646":["a","Hummingbird"],"2648":["a","Crocodile"],"2650":["a","Chimpanzee"],"2652":["a","Alligator"],"2654":["a","Electric Eel"],"2656":["a","Lemur"],"2660":["a","Raccoon"],"2664":["a","Squirrel"],"2666":["a","Shrimp"],"2668":["a","Fox"],"2670":["a","Ant"],"2672":["a","Bat"],"2678":["a","Vampire Bat"],"2684":["a","Rabbit"],"2686":["a","Ant"],"2688":["a","Opossum"],"2692":["a","Armadillo"],"2696":["a","Skunk"],"2703":["a","Badger"],"2707":["a","Otter"],"2711":["a","Ferret"],"2715":["a","Weasel"],"2723":["a","Hedgehog"],"2731":["a","Chinchilla"],"2735":["a","Guinea Pig"],"2739":["a","Hamster"],"2743":["a","Capybara"],"2747":["a","Dog"],"2755":["a","Groundhog"],"2758":["a","Bee"],"2759":["a","Beaver"],"2762":["a","Monkey"],"2790":["a","Bee"],"2794":["a","Spider"],"2798":["a","Tiger"],"2802":["a","Elephant"],"2807":["a","Wolverine"],"2814":["a","Cat"],"2823":["a","Otter"],"2827":["a","Seal"],"2831":["a","Walrus"],"2835":["a","Manatee"],"2838":["a","Duck"],"2839":["a","Dugong"],"2842":["a","Narwhal"],"2846":["a","Beluga Whale"],"2849":["a","Lizard"],"2850":["a","Sperm Whale"],"2854":["a","Killer Whale"],"2857":["a","Donkey"],"2858":["a","Blue Whale"],"2862":["a","Whale"],"2866":["a","Humpback Whale"],"2870":["a","Whale"],"2873":["a","Bee"],"2874":["a","Whale"],"2876":["a","Bee"],"2877":["a","Whale"],"2881":["a","Whale"],"2883":["a","Goat"],"2885":["a","Whale"],"2889":["a","Whale"],"2892":["a","Swan"],"2893":["a","Dolphin"],"2901":["a","Whale"],"2905":["a","Dolphin"],"2909":["a","Dolphin"],"2913":["a","Dolphin"],"2917":["a","Dolphin"],"2921":["a","Dolphin"],"2925":["a","Dolphin"],"2929":["a","Dolphin"],"2933":["a","Dolphin"],"2937":["a","Dolphin"],"2941":["a","Dolphin"],"2945":["a","Dolphin"],"2949":["a","Dolphin"],"2960":["a","Crow"],"2962":["a","Blue Whale"],"2967":["a","Sperm Whale"],"2968":["a","Hippopotamus"],"2971":["a","Tiger"],"2975":["a","Jellyfish"],"2978":["a","Owl"],"2981":["a","Squirrel"],"2988":["a","Peacock"],"2991":["a","Flamingo"],"2994":["a","Leopard"],"2997":["a","Cat"],"3004":["a","Shark"],"3005":["p","Adolf Hitler"],"3011":["a","Pig"],"3020":["p","Albert Einstein"],"3021":["a","Penguin"],"3022":["a","Octopus"],"3030":["a","Vampire Bat"],"3032":["p","Vincent van Gogh"],"3038":["p","Albert Einstein"],"3042":["a","Elephant"],"3050":["p","Wolfgang Amadeus Mozart"],"3052":["p","Abraham Lincoln"],"3057":["p","Peter the Great"],"3072":["a","Cow"],"3073":["a","Squid"],"3078":["a","Dolphin"],"3080":["a","Killer Whale"],"3100":["p","Charlie Chaplin"],"3101":["p","John F. Kennedy"],"3104":["a","Turkey"],"3105":["a","Bee"],"3112":["p","Thomas Edison"],"3118":["a","Spider"],"3131":["a","Frog"],"3139":["p","Bill Gates"],"3143":["p","George Lucas"],"3151":["a","Lion"],"3154":["a","Cow"],"3157":["a","Goat"],"3161":["p","Michael Jackson"],"3164":["a","Hamster"],"3172":["a","Bat"],"3174":["p","Tiger Woods"],"3178":["p","Michelangelo"],"3182":["a","Polar Bear"],"3186":["p","Elvis Presley"],"3188":["p","Queen Elizabeth II"],"3195":["a","Dog"],"3202":["p","Abraham Lincoln"],"3211":["p","Theodore Roosevelt"],"3217":["p","Winston Churchill"],"3222":["a","Ostrich"],"3223":["a","Tiger"],"3231":["p","John Lennon"],"3236":["a","Monkey"],"3242":["a","Horse"],"3247":["a","Cow"],"3250":["a","Frog"],"3260":["a","Lion"],"3273":["a","Dog"],"3274":["p","Charles Osborne"],"3275":["p","Albert Einstein"],"3282":["a","Skunk"],"3286":["a","Rabbit"],"3293":["a","Rabbit"],"3302":["a","Turkey"],"3309":["a","Alligator"],"3311":["p","Thomas Edison"],"3324":["a","Monkey"],"3332":["p","Marilyn Monroe"],"3333":["p","Vincent van Gogh"],"3356":["p","Pierre Parrant"],"3371":["a","Horse"],"3375":["a","Grizzly Bear"],"3377":["a","Dog"],"3379":["a","Eagle"],"3380":["a","Elephant"],"3381":["a","Electric Eel"],"3386":["a","Octopus"],"3392":["a","Polar Bear"],"3394":["p","Benjamin Franklin"],"3398":["p","Wayne Gretzky"],"3401":["a","Crocodile"],"3408":["a","Camel"],"3411":["a","Camel"],"3415":["a","Iguana"],"3422":["p","Adolf Hitler"],"3440":["p","Ronald Reagan"],"3445":["a","Kangaroo"],"3451":["p","Buzz Aldrin"],"3460":["p","George Washington"],"3464":["p","Adolf Hitler"],"3480":["p","John D. Rockefeller"],"3484":["a","Whale"],"3501":["a","Cat"]}};
 
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const root = document.documentElement;
@@ -57,6 +64,8 @@
   const cast = document.querySelector(".cast");
   const shareBtn = document.getElementById("share");
   const shareNoteEl = document.getElementById("share-note");
+  const googleBtn = document.getElementById("google-lookup");
+  const googleBtnText = document.getElementById("google-lookup-text");
 
   if (!book || !rig || !hint || !next || !factEl || !sheet) return;
 
@@ -131,6 +140,9 @@
   });
   next.addEventListener("click", closeBook);
   shareBtn?.addEventListener("click", shareFact);
+  googleBtn?.addEventListener("click", () => {
+    play(clickSnd);
+  });
   themeBtn?.addEventListener("click", () => {
     play(clickSnd);
     applyTheme(theme === "dark" ? "light" : "dark", true);
@@ -248,6 +260,7 @@
       currentIndex = -1;
       currentText = "";
       if (shareBtn) shareBtn.disabled = true;
+      updateGoogleBtn(-1);
       rig.classList.remove("is-locked");
       factEl.textContent = "";
       factEl.classList.remove("is-translating");
@@ -267,6 +280,7 @@
       factEl.classList.remove("is-translating");
       currentText = item.en;
       if (shareBtn) shareBtn.disabled = false;
+      updateGoogleBtn(idx);
       present(item.en);
       if (live) live.textContent = item.en;
       return;
@@ -277,6 +291,7 @@
       factEl.classList.remove("is-translating");
       currentText = immediate;
       if (shareBtn) shareBtn.disabled = false;
+      updateGoogleBtn(idx);
       present(immediate);
       if (live) live.textContent = immediate;
       return;
@@ -285,6 +300,7 @@
     factEl.classList.add("is-translating");
     currentText = "";
     if (shareBtn) shareBtn.disabled = true;
+    updateGoogleBtn(idx);
     present(STR.id.translating);
     const translated = await translateFact(idx);
     if (seq !== renderSeq || lang !== "id") return;
@@ -293,6 +309,58 @@
     if (shareBtn) shareBtn.disabled = !translated;
     present(translated);
     if (live) live.textContent = translated;
+  }
+
+  function getFactEntity(idx) {
+    if (!Number.isInteger(idx) || idx < 0) return null;
+    const extra = FACT_ENTITIES.extra[String(idx)];
+    if (extra) {
+      const type = extra[0] === "p" ? "person" : "animal";
+      const enName = extra[1];
+      const name = (type === "animal" && lang === "id" && FACT_ENTITIES.idAnimals[enName])
+        ? FACT_ENTITIES.idAnimals[enName]
+        : enName;
+      return { type, name, query: name };
+    }
+    const ranges = FACT_ENTITIES.ranges;
+    let lo = 0;
+    let hi = ranges.length - 1;
+    while (lo <= hi) {
+      const mid = (lo + hi) >> 1;
+      const r = ranges[mid];
+      if (idx < r[0]) hi = mid - 1;
+      else if (idx > r[1]) lo = mid + 1;
+      else {
+        const enName = r[2];
+        const name = (lang === "id" && FACT_ENTITIES.idAnimals[enName])
+          ? FACT_ENTITIES.idAnimals[enName]
+          : enName;
+        return { type: "animal", name, query: name };
+      }
+    }
+    return null;
+  }
+
+  function updateGoogleBtn(idx) {
+    if (!googleBtn || !googleBtnText) return;
+    const entity = getFactEntity(idx);
+    if (!entity) {
+      googleBtn.hidden = true;
+      googleBtn.setAttribute("href", "#");
+      googleBtnText.textContent = "";
+      googleBtn.removeAttribute("aria-label");
+      googleBtn.removeAttribute("title");
+      return;
+    }
+    const copy = STR[lang];
+    const prefix = entity.type === "person" ? copy.whoPrefix : copy.whatPrefix;
+    const label = `${prefix}${entity.name}${copy.lookupSuffix}`;
+    const url = `https://www.google.com/search?q=${encodeURIComponent(entity.query)}`;
+    googleBtn.setAttribute("href", url);
+    googleBtnText.textContent = label;
+    googleBtn.setAttribute("aria-label", label);
+    googleBtn.setAttribute("title", label);
+    googleBtn.hidden = false;
   }
 
   function drawRoundedRect(ctx, x, y, w, h, radii) {
