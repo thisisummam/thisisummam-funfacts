@@ -2,16 +2,20 @@
   "installCommand": "npm install --omit=dev --no-audit --no-fund",
   "rewrites": [
     {
+      "source": "/funfacts/assets/:path+",
+      "destination": "/assets/:path+"
+    },
+    {
+      "source": "/funfacts/thisisummam/:path+",
+      "destination": "/thisisummam/:path+"
+    },
+    {
       "source": "/funfacts",
-      "destination": "https://thisisummam-funfacts.vercel.app/funfacts/"
+      "destination": "/"
     },
     {
       "source": "/funfacts/",
-      "destination": "https://thisisummam-funfacts.vercel.app/funfacts/"
-    },
-    {
-      "source": "/funfacts/:path+",
-      "destination": "https://thisisummam-funfacts.vercel.app/funfacts/:path+"
+      "destination": "/"
     }
   ]
 }
