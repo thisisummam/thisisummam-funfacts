@@ -507,7 +507,7 @@
 
     const isLight = activeTheme === "light";
 
-    // 1. Background sesuai tema aktif
+    // 1. Background ambient sesuai tema aktif website
     ctx.fillStyle = isLight ? "#eef3fa" : "#000000";
     ctx.fillRect(0, 0, width, height);
 
@@ -517,27 +517,38 @@
       0,
       width * 0.12,
       -height * 0.08,
-      920
+      980
     );
     bgTopLeft.addColorStop(0, isLight ? "rgba(47, 116, 255, 0.22)" : "rgba(40, 110, 255, 0.28)");
     bgTopLeft.addColorStop(0.6, "rgba(0, 0, 0, 0)");
     ctx.fillStyle = bgTopLeft;
     ctx.fillRect(0, 0, width, height);
 
-    const bgTopRight = ctx.createRadialGradient(width, 0, 0, width, 0, 760);
+    const bgTopRight = ctx.createRadialGradient(width, 0, 0, width, 0, 820);
     bgTopRight.addColorStop(0, isLight ? "rgba(80, 140, 230, 0.16)" : "rgba(18, 60, 170, 0.24)");
     bgTopRight.addColorStop(0.55, "rgba(0, 0, 0, 0)");
     ctx.fillStyle = bgTopRight;
     ctx.fillRect(0, 0, width, height);
 
-    // 2. Bokeh orbs lembut seperti referensi Quotes for You
-    drawOrb(ctx, width * 0.14, height * 0.22, 210, "rgba(150, 190, 255, 0.48)");
-    drawOrb(ctx, width * 0.88, height * 0.14, 240, "rgba(80, 140, 255, 0.36)");
-    drawOrb(ctx, width * 0.2, height * 0.84, 170, "rgba(255, 214, 170, 0.28)");
-    drawOrb(ctx, width * 0.84, height * 0.86, 230, "rgba(110, 160, 255, 0.34)");
-    drawOrb(ctx, width * 0.5, height * 0.11, 110, "rgba(255, 255, 255, 0.24)");
+    const bgCenter = ctx.createRadialGradient(
+      width * 0.52,
+      height * 0.52,
+      40,
+      width * 0.52,
+      height * 0.52,
+      620
+    );
+    bgCenter.addColorStop(0, isLight ? "rgba(47, 116, 255, 0.14)" : "rgba(47, 116, 255, 0.22)");
+    bgCenter.addColorStop(0.7, "rgba(0, 0, 0, 0)");
+    ctx.fillStyle = bgCenter;
+    ctx.fillRect(0, 0, width, height);
 
-    // 3. Header brand tampilan website
+    // Bokeh orbs halus di latar
+    drawOrb(ctx, width * 0.12, height * 0.20, 190, isLight ? "rgba(120, 170, 255, 0.30)" : "rgba(120, 170, 255, 0.26)");
+    drawOrb(ctx, width * 0.89, height * 0.14, 220, isLight ? "rgba(80, 140, 255, 0.24)" : "rgba(80, 140, 255, 0.24)");
+    drawOrb(ctx, width * 0.86, height * 0.88, 210, isLight ? "rgba(110, 160, 255, 0.22)" : "rgba(110, 160, 255, 0.22)");
+
+    // 2. Header brand tampilan website
     ctx.textBaseline = "top";
     ctx.textAlign = "left";
     ctx.fillStyle = isLight ? "#0d1526" : "#ffffff";
@@ -548,74 +559,400 @@
     ctx.font = '500 26px "Inter", ui-sans-serif, system-ui, sans-serif';
     ctx.fillText("Random Fun Facts", 72, 124);
 
-    // 4. Hitung ukuran font & dimensi kartu kertas agar pas untuk fakta pendek maupun panjang
-    const cardWidth = 912;
-    const padX = 76;
-    const padTop = 92;
-    const padBottom = 68;
-    const maxTextWidth = cardWidth - padX * 2;
-    const maxCardHeight = 960;
+    // 3. Dimensi buku terbuka (tampilan 3D hardcover dari website)
+    const bookTop = 248;
+    const bookBottom = 1098;
+    const bookH = bookBottom - bookTop; // 850
+    const spineX = 324;
+    const leftOuterX = 96;
+    const leftTaper = 16; // perspektif sampul kiri yang terbuka ke belakang
+    const rightBackEdgeX = 984;
+    const pageX = spineX + 10;
+    const pageTop = bookTop + 18;
+    const pageRight = rightBackEdgeX - 42; // menyisakan tepi blok kertas & sampul belakang
+    const pageBottom = bookBottom - 40;
+    const pageW = pageRight - pageX;
+    const pageH = pageBottom - pageTop;
+    const edgeForeW = 26;
+    const edgeBottomH = 22;
 
-    let fontSize =
-      fact.length > 700 ? 25 : fact.length > 320 ? 31 : fact.length > 140 ? 39 : 49;
-    let lineHeight = Math.round(fontSize * 1.42);
-    let lines = [];
-    let cardHeight = 0;
-
-    while (fontSize >= 20) {
-      ctx.font = `500 ${fontSize}px "Fraunces", "Iowan Old Style", Palatino, Georgia, serif`;
-      lineHeight = Math.round(fontSize * 1.42);
-      lines = wrapLines(ctx, fact, maxTextWidth);
-      const markBlock = 78;
-      cardHeight = padTop + markBlock + lines.length * lineHeight + padBottom;
-      if (cardHeight <= maxCardHeight || fontSize === 20) break;
-      fontSize -= 2;
-    }
-
-    const cardX = (width - cardWidth) / 2;
-    const cardY = Math.max(210, (height - cardHeight) / 2 + 12);
-
-    // 5. Kartu kertas krem dengan bayangan
+    // Bayangan jatuh berlapis di bawah buku (.cast)
     ctx.save();
-    ctx.shadowColor = isLight ? "rgba(6, 16, 40, 0.22)" : "rgba(6, 16, 40, 0.55)";
-    ctx.shadowBlur = 64;
-    ctx.shadowOffsetY = 26;
-
-    const paperGrad = ctx.createLinearGradient(cardX, cardY, cardX, cardY + cardHeight);
-    paperGrad.addColorStop(0, "#f7f1e6");
-    paperGrad.addColorStop(1, "#efe4d2");
-    drawRoundedRect(ctx, cardX, cardY, cardWidth, cardHeight, [8, 34, 30, 10]);
-    ctx.fillStyle = paperGrad;
+    ctx.translate(width * 0.51, bookBottom + 36);
+    ctx.scale(1, 0.14);
+    const castGrad = ctx.createRadialGradient(0, 0, 40, 0, 0, 480);
+    castGrad.addColorStop(0, isLight ? "rgba(18, 44, 96, 0.36)" : "rgba(2, 8, 26, 0.82)");
+    castGrad.addColorStop(0.55, isLight ? "rgba(47, 116, 255, 0.18)" : "rgba(16, 48, 128, 0.38)");
+    castGrad.addColorStop(1, "rgba(0, 0, 0, 0)");
+    ctx.fillStyle = castGrad;
+    ctx.beginPath();
+    ctx.arc(0, 0, 480, 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
 
-    // Kilau tipis di bagian atas kartu
+    // 4. Sampul depan terbuka di sebelah kiri (sisi dalam endpaper .cover-in)
     ctx.save();
-    drawRoundedRect(ctx, cardX, cardY, cardWidth, cardHeight, [8, 34, 30, 10]);
-    ctx.clip();
-    const topSheen = ctx.createLinearGradient(cardX, cardY, cardX, cardY + cardHeight * 0.28);
-    topSheen.addColorStop(0, "rgba(255, 255, 255, 0.68)");
-    topSheen.addColorStop(1, "rgba(255, 255, 255, 0)");
-    ctx.fillStyle = topSheen;
-    ctx.fillRect(cardX, cardY, cardWidth, cardHeight * 0.28);
+    ctx.shadowColor = isLight ? "rgba(8, 22, 54, 0.28)" : "rgba(0, 0, 0, 0.65)";
+    ctx.shadowBlur = 46;
+    ctx.shadowOffsetX = -10;
+    ctx.shadowOffsetY = 24;
+
+    // Sisi papan tebal luar sampul kiri
+    ctx.beginPath();
+    ctx.moveTo(spineX + 4, bookTop);
+    ctx.lineTo(leftOuterX - 8, bookTop + leftTaper + 2);
+    ctx.quadraticCurveTo(leftOuterX - 16, bookTop + leftTaper + 6, leftOuterX - 16, bookTop + leftTaper + 18);
+    ctx.lineTo(leftOuterX - 16, bookBottom - leftTaper - 8);
+    ctx.quadraticCurveTo(leftOuterX - 16, bookBottom - leftTaper + 4, leftOuterX - 6, bookBottom - leftTaper + 10);
+    ctx.lineTo(spineX + 4, bookBottom + 10);
+    ctx.closePath();
+    const leftBoardEdgeGrad = ctx.createLinearGradient(leftOuterX - 16, bookTop, leftOuterX + 20, bookBottom);
+    leftBoardEdgeGrad.addColorStop(0, "#102854");
+    leftBoardEdgeGrad.addColorStop(0.5, "#081632");
+    leftBoardEdgeGrad.addColorStop(1, "#040b18");
+    ctx.fillStyle = leftBoardEdgeGrad;
+    ctx.fill();
     ctx.restore();
 
-    // 6. Tanda kutip pembuka & teks fakta
-    ctx.fillStyle = "rgba(20, 53, 122, 0.22)";
-    ctx.font = '500 128px "Fraunces", "Iowan Old Style", Palatino, Georgia, serif';
-    ctx.fillText("“", cardX + padX - 8, cardY + padTop - 48);
+    // Permukaan dalam sampul kiri (.cover-in paste-down endpaper)
+    const traceLeftCover = () => {
+      ctx.beginPath();
+      ctx.moveTo(spineX + 4, bookTop);
+      ctx.lineTo(leftOuterX + 12, bookTop + leftTaper);
+      ctx.quadraticCurveTo(leftOuterX, bookTop + leftTaper + 2, leftOuterX, bookTop + leftTaper + 16);
+      ctx.lineTo(leftOuterX, bookBottom - leftTaper - 16);
+      ctx.quadraticCurveTo(leftOuterX, bookBottom - leftTaper - 2, leftOuterX + 12, bookBottom - leftTaper);
+      ctx.lineTo(spineX + 4, bookBottom);
+      ctx.closePath();
+    };
 
-    let textY = cardY + padTop + 68;
+    ctx.save();
+    traceLeftCover();
+    const coverInGrad = ctx.createLinearGradient(leftOuterX, bookTop, spineX, bookBottom);
+    coverInGrad.addColorStop(0, "#133364");
+    coverInGrad.addColorStop(0.55, "#0b2046");
+    coverInGrad.addColorStop(1, "#071226");
+    ctx.fillStyle = coverInGrad;
+    ctx.fill();
+
+    // Tekstur garis diagonal tipis pada endpaper
+    ctx.clip();
+    ctx.strokeStyle = "rgba(142, 182, 255, 0.05)";
+    ctx.lineWidth = 6;
+    for (let d = -bookH; d < 400; d += 22) {
+      ctx.beginPath();
+      ctx.moveTo(leftOuterX + d, bookTop);
+      ctx.lineTo(leftOuterX + d + bookH, bookBottom);
+      ctx.stroke();
+    }
+
+    // Kilau biru lembut di sudut atas endpaper
+    const endpaperGlow = ctx.createRadialGradient(
+      leftOuterX + 75,
+      bookTop + 170,
+      10,
+      leftOuterX + 75,
+      bookTop + 170,
+      240
+    );
+    endpaperGlow.addColorStop(0, "rgba(106, 162, 255, 0.24)");
+    endpaperGlow.addColorStop(1, "rgba(106, 162, 255, 0)");
+    ctx.fillStyle = endpaperGlow;
+    ctx.fillRect(leftOuterX, bookTop, spineX - leftOuterX + 10, bookH);
+
+    // Bayangan lipatan dalam dekat punggung buku
+    const leftFoldShadow = ctx.createLinearGradient(spineX - 58, 0, spineX + 4, 0);
+    leftFoldShadow.addColorStop(0, "rgba(0, 0, 0, 0)");
+    leftFoldShadow.addColorStop(1, "rgba(2, 8, 22, 0.56)");
+    ctx.fillStyle = leftFoldShadow;
+    ctx.fillRect(spineX - 58, bookTop, 62, bookH);
+
+    // Bingkai tipis foil biru muda di sisi dalam sampul (.cover-in::before)
+    ctx.strokeStyle = "rgba(142, 182, 255, 0.24)";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(spineX - 18, bookTop + 26);
+    ctx.lineTo(leftOuterX + 24, bookTop + leftTaper + 24);
+    ctx.lineTo(leftOuterX + 24, bookBottom - leftTaper - 24);
+    ctx.lineTo(spineX - 18, bookBottom - 26);
+    ctx.closePath();
+    ctx.stroke();
+
+    // Ornamen berlian halus di tengah sampul dalam (selaras dengan .gilt::after)
+    const lxMid = (leftOuterX + spineX) / 2 - 4;
+    const lyMid = (bookTop + bookBottom) / 2;
+    ctx.save();
+    ctx.translate(lxMid, lyMid);
+    ctx.rotate(Math.PI / 4);
+    ctx.strokeStyle = "rgba(205, 226, 255, 0.22)";
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(-14, -14, 28, 28);
+    ctx.strokeStyle = "rgba(205, 226, 255, 0.14)";
+    ctx.strokeRect(-8, -8, 16, 16);
+    ctx.restore();
+    ctx.restore();
+
+    // Garis tepi bevel tipis sampul kiri
+    ctx.save();
+    traceLeftCover();
+    ctx.strokeStyle = "rgba(150, 190, 255, 0.28)";
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    ctx.restore();
+
+    // 5. Papan sampul belakang buku di sebelah kanan (.back)
+    ctx.save();
+    ctx.shadowColor = isLight ? "rgba(6, 16, 40, 0.30)" : "rgba(0, 0, 0, 0.70)";
+    ctx.shadowBlur = 52;
+    ctx.shadowOffsetX = 14;
+    ctx.shadowOffsetY = 26;
+
+    const backGrad = ctx.createLinearGradient(spineX, bookTop, rightBackEdgeX, bookBottom);
+    backGrad.addColorStop(0, "#102854");
+    backGrad.addColorStop(0.55, "#091834");
+    backGrad.addColorStop(1, "#050d1e");
+    drawRoundedRect(ctx, spineX - 4, bookTop, rightBackEdgeX - spineX + 4, bookH + 10, [4, 22, 22, 4]);
+    ctx.fillStyle = backGrad;
+    ctx.fill();
+    ctx.restore();
+
+    ctx.save();
+    drawRoundedRect(ctx, spineX - 4, bookTop, rightBackEdgeX - spineX + 4, bookH + 10, [4, 22, 22, 4]);
+    ctx.strokeStyle = "rgba(150, 190, 255, 0.32)";
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    ctx.restore();
+
+    // 6. Ketebalan tumpukan kertas di sisi kanan & bawah (.edge-fore, .edge-bottom, .edge-top)
+    // Tepi kanan blok halaman (edge-fore)
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(pageRight - 2, pageTop + 2);
+    ctx.lineTo(pageRight + edgeForeW, pageTop + 10);
+    ctx.lineTo(pageRight + edgeForeW, pageBottom + edgeBottomH - 6);
+    ctx.lineTo(pageRight - 2, pageBottom);
+    ctx.closePath();
+    const edgeForeBase = ctx.createLinearGradient(pageRight, 0, pageRight + edgeForeW, 0);
+    edgeForeBase.addColorStop(0, "#e9dcc6");
+    edgeForeBase.addColorStop(0.5, "#f3eadb");
+    edgeForeBase.addColorStop(1, "#c7b69b");
+    ctx.fillStyle = edgeForeBase;
+    ctx.fill();
+    ctx.clip();
+
+    // Garis-garis lembaran kertas vertikal
+    for (let x = pageRight; x <= pageRight + edgeForeW; x += 2.6) {
+      ctx.fillStyle = Math.round(x) % 2 === 0 ? "rgba(130, 108, 76, 0.24)" : "rgba(255, 252, 245, 0.48)";
+      ctx.fillRect(x, pageTop, 1.1, pageH + edgeBottomH + 12);
+    }
+    const edgeForeShade = ctx.createLinearGradient(pageRight, 0, pageRight + edgeForeW, 0);
+    edgeForeShade.addColorStop(0, "rgba(16, 36, 78, 0.20)");
+    edgeForeShade.addColorStop(0.35, "rgba(16, 36, 78, 0)");
+    edgeForeShade.addColorStop(1, "rgba(16, 36, 78, 0.26)");
+    ctx.fillStyle = edgeForeShade;
+    ctx.fillRect(pageRight - 2, pageTop, edgeForeW + 4, pageH + edgeBottomH + 14);
+    ctx.restore();
+
+    // Tepi bawah blok halaman (edge-bottom)
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(pageX, pageBottom);
+    ctx.lineTo(pageRight, pageBottom);
+    ctx.lineTo(pageRight + edgeForeW, pageBottom + edgeBottomH - 6);
+    ctx.lineTo(pageX + 8, pageBottom + edgeBottomH - 6);
+    ctx.closePath();
+    const edgeBotBase = ctx.createLinearGradient(0, pageBottom, 0, pageBottom + edgeBottomH);
+    edgeBotBase.addColorStop(0, "#ede2cf");
+    edgeBotBase.addColorStop(0.65, "#dfd0b7");
+    edgeBotBase.addColorStop(1, "#bfb096");
+    ctx.fillStyle = edgeBotBase;
+    ctx.fill();
+    ctx.clip();
+
+    // Garis-garis lembaran kertas horizontal
+    for (let y = pageBottom + 2; y <= pageBottom + edgeBottomH; y += 2.6) {
+      ctx.fillStyle = Math.round(y) % 2 === 0 ? "rgba(120, 96, 64, 0.26)" : "rgba(255, 252, 245, 0.44)";
+      ctx.fillRect(pageX, y, pageW + edgeForeW + 8, 1.1);
+    }
+    const edgeBotSpineShade = ctx.createLinearGradient(pageX, 0, pageX + 70, 0);
+    edgeBotSpineShade.addColorStop(0, "rgba(16, 36, 78, 0.34)");
+    edgeBotSpineShade.addColorStop(1, "rgba(16, 36, 78, 0)");
+    ctx.fillStyle = edgeBotSpineShade;
+    ctx.fillRect(pageX, pageBottom, 72, edgeBottomH);
+    ctx.restore();
+
+    // Tepi tipis atas blok halaman (edge-top)
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(pageX, pageTop);
+    ctx.lineTo(pageRight, pageTop);
+    ctx.lineTo(pageRight + edgeForeW, pageTop + 10);
+    ctx.lineTo(pageRight - 2, pageTop + 4);
+    ctx.lineTo(pageX, pageTop - 6);
+    ctx.closePath();
+    ctx.fillStyle = "#e8dcc7";
+    ctx.fill();
+    ctx.restore();
+
+    // 7. Pita pembatas buku biru royal (.pages::after)
+    const ribbonW = 34;
+    const ribbonX = pageX + pageW * 0.72;
+    const ribbonTop = pageBottom - 2;
+    const ribbonH = 86;
+    ctx.save();
+    ctx.shadowColor = "rgba(4, 14, 38, 0.55)";
+    ctx.shadowBlur = 14;
+    ctx.shadowOffsetY = 8;
+    ctx.beginPath();
+    ctx.moveTo(ribbonX, ribbonTop);
+    ctx.lineTo(ribbonX + ribbonW, ribbonTop);
+    ctx.lineTo(ribbonX + ribbonW + 2, ribbonTop + ribbonH);
+    ctx.lineTo(ribbonX + ribbonW / 2 + 1, ribbonTop + ribbonH - 18);
+    ctx.lineTo(ribbonX + 2, ribbonTop + ribbonH);
+    ctx.closePath();
+    const ribbonGrad = ctx.createLinearGradient(ribbonX, ribbonTop, ribbonX, ribbonTop + ribbonH);
+    ribbonGrad.addColorStop(0, "#153d88");
+    ribbonGrad.addColorStop(0.28, "#2a6bff");
+    ribbonGrad.addColorStop(1, "#1747c4");
+    ctx.fillStyle = ribbonGrad;
+    ctx.fill();
+    ctx.restore();
+
+    // Kilau halus pita pembatas
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(ribbonX, ribbonTop);
+    ctx.lineTo(ribbonX + ribbonW, ribbonTop);
+    ctx.lineTo(ribbonX + ribbonW + 2, ribbonTop + ribbonH);
+    ctx.lineTo(ribbonX + ribbonW / 2 + 1, ribbonTop + ribbonH - 18);
+    ctx.lineTo(ribbonX + 2, ribbonTop + ribbonH);
+    ctx.closePath();
+    ctx.clip();
+    const ribbonSheen = ctx.createLinearGradient(ribbonX, 0, ribbonX + ribbonW, 0);
+    ribbonSheen.addColorStop(0, "rgba(255, 255, 255, 0.28)");
+    ribbonSheen.addColorStop(0.45, "rgba(255, 255, 255, 0)");
+    ribbonSheen.addColorStop(1, "rgba(0, 0, 0, 0.26)");
+    ctx.fillStyle = ribbonSheen;
+    ctx.fillRect(ribbonX, ribbonTop, ribbonW + 4, ribbonH);
+    ctx.restore();
+
+    // 8. Punggung buku melengkung di lipatan tengah (.spine)
+    ctx.save();
+    const spineStripX = spineX - 10;
+    const spineStripW = 24;
+    const spineGrad = ctx.createLinearGradient(spineStripX, 0, spineStripX + spineStripW, 0);
+    spineGrad.addColorStop(0, "#050c1d");
+    spineGrad.addColorStop(0.22, "#102c66");
+    spineGrad.addColorStop(0.50, "#3a7cff");
+    spineGrad.addColorStop(0.76, "#184492");
+    spineGrad.addColorStop(1, "#040a18");
+    ctx.fillStyle = spineGrad;
+    ctx.fillRect(spineStripX, bookTop - 1, spineStripW, bookH + 11);
+
+    // Bayangan tipis atas & bawah pada punggung buku
+    const spineCapTop = ctx.createLinearGradient(0, bookTop, 0, bookTop + 42);
+    spineCapTop.addColorStop(0, "rgba(0, 0, 0, 0.42)");
+    spineCapTop.addColorStop(1, "rgba(0, 0, 0, 0)");
+    ctx.fillStyle = spineCapTop;
+    ctx.fillRect(spineStripX, bookTop, spineStripW, 42);
+
+    const spineCapBot = ctx.createLinearGradient(0, bookBottom - 36, 0, bookBottom + 10);
+    spineCapBot.addColorStop(0, "rgba(0, 0, 0, 0)");
+    spineCapBot.addColorStop(1, "rgba(0, 0, 0, 0.50)");
+    ctx.fillStyle = spineCapBot;
+    ctx.fillRect(spineStripX, bookBottom - 36, spineStripW, 46);
+    ctx.restore();
+
+    // 9. Lembar halaman aktif di sisi kanan (.sheet)
+    ctx.save();
+    drawRoundedRect(ctx, pageX, pageTop, pageW, pageH, [2, 12, 12, 2]);
+    const paperGrad = ctx.createLinearGradient(pageX, pageTop, pageX, pageBottom);
+    paperGrad.addColorStop(0, "#f7f1e6");
+    paperGrad.addColorStop(1, "#ece0cc");
+    ctx.fillStyle = paperGrad;
+    ctx.fill();
+    ctx.clip();
+
+    // Tekstur garis horizontal super halus khas kertas
+    ctx.fillStyle = "rgba(28, 36, 51, 0.018)";
+    for (let y = pageTop; y < pageBottom; y += 6) {
+      ctx.fillRect(pageX, y, pageW, 1);
+    }
+
+    // Bayangan lipatan dalam di sisi kiri kertas + kilau di bagian tengah-kiri
+    const gutterGrad = ctx.createLinearGradient(pageX, 0, pageX + pageW, 0);
+    gutterGrad.addColorStop(0, "rgba(16, 36, 78, 0.25)");
+    gutterGrad.addColorStop(0.06, "rgba(16, 36, 78, 0.09)");
+    gutterGrad.addColorStop(0.16, "rgba(255, 255, 255, 0.44)");
+    gutterGrad.addColorStop(0.32, "rgba(255, 255, 255, 0)");
+    gutterGrad.addColorStop(0.92, "rgba(16, 36, 78, 0.02)");
+    gutterGrad.addColorStop(1, "rgba(16, 36, 78, 0.11)");
+    ctx.fillStyle = gutterGrad;
+    ctx.fillRect(pageX, pageTop, pageW, pageH);
+
+    // Kilau tipis di bagian atas halaman
+    const pageTopSheen = ctx.createLinearGradient(pageX, pageTop, pageX, pageTop + pageH * 0.24);
+    pageTopSheen.addColorStop(0, "rgba(255, 255, 255, 0.58)");
+    pageTopSheen.addColorStop(1, "rgba(255, 255, 255, 0)");
+    ctx.fillStyle = pageTopSheen;
+    ctx.fillRect(pageX, pageTop, pageW, pageH * 0.24);
+
+    // 10. Tanda kutip pembuka & teks fakta di dalam halaman buku
+    const padLeft = 58;
+    const padRight = 46;
+    const padTop = 64;
+    const padBottom = 60;
+    const maxTextWidth = pageW - padLeft - padRight;
+    const maxTextHeight = pageH - padTop - padBottom - 54;
+
+    let fontSize =
+      fact.length > 700 ? 22 : fact.length > 420 ? 26 : fact.length > 240 ? 31 : fact.length > 140 ? 36 : 42;
+    let lineHeight = Math.round(fontSize * 1.44);
+    let lines = [];
+
+    while (fontSize >= 17) {
+      ctx.font = `500 ${fontSize}px "Fraunces", "Iowan Old Style", Palatino, Georgia, serif`;
+      lineHeight = Math.round(fontSize * 1.44);
+      lines = wrapLines(ctx, fact, maxTextWidth);
+      if (lines.length * lineHeight <= maxTextHeight || fontSize === 17) break;
+      fontSize -= 1;
+    }
+
+    const textBlockH = lines.length * lineHeight;
+    const quoteMarkH = 66;
+    const totalContentH = quoteMarkH + textBlockH;
+    const startY = Math.max(
+      pageTop + padTop,
+      pageTop + (pageH - totalContentH) / 2 - 12
+    );
+
+    ctx.fillStyle = "rgba(20, 53, 122, 0.22)";
+    ctx.font = '500 108px "Fraunces", "Iowan Old Style", Palatino, Georgia, serif';
+    ctx.textAlign = "left";
+    ctx.textBaseline = "top";
+    ctx.fillText("“", pageX + padLeft - 8, startY - 38);
+
+    let textY = startY + quoteMarkH - 8;
     ctx.fillStyle = "#1c2433";
     ctx.font = `500 ${fontSize}px "Fraunces", "Iowan Old Style", Palatino, Georgia, serif`;
     for (const line of lines) {
-      if (textY + lineHeight > cardY + cardHeight - padBottom) break;
-      ctx.fillText(line, cardX + padX, textY);
+      if (textY + lineHeight > pageBottom - padBottom + 10) break;
+      ctx.fillText(line, pageX + padLeft, textY);
       textY += lineHeight;
     }
+    ctx.restore();
 
-    // 7. Alamat situs halus di bagian bawah
+    // Garis tepi super halus pada lembar halaman aktif
+    ctx.save();
+    drawRoundedRect(ctx, pageX, pageTop, pageW, pageH, [2, 12, 12, 2]);
+    ctx.strokeStyle = "rgba(28, 36, 51, 0.10)";
+    ctx.lineWidth = 1.25;
+    ctx.stroke();
+    ctx.restore();
+
+    // 11. Alamat situs halus di bagian bawah
     ctx.textAlign = "center";
+    ctx.textBaseline = "top";
     ctx.fillStyle = isLight ? "rgba(21, 32, 51, 0.56)" : "rgba(197, 204, 216, 0.62)";
     ctx.font = '500 22px "Inter", ui-sans-serif, system-ui, sans-serif';
     ctx.fillText(SHARE_URL, width / 2, height - 74);
