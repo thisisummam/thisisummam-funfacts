@@ -1217,9 +1217,9 @@ html.is-theme-transitioning::view-transition-new(root) {
   opacity: 0.95;
   background: radial-gradient(
     circle,
-    #eef3fa 0%,
-    rgba(238, 243, 250, 0.94) 48%,
-    rgba(238, 243, 250, 0.45) 72%,
+    rgb(var(--wave-rgb, 238, 243, 250)) 0%,
+    rgba(var(--wave-rgb, 238, 243, 250), 0.94) 48%,
+    rgba(var(--wave-rgb, 238, 243, 250), 0.45) 72%,
     transparent 100%
   );
   will-change: transform, opacity;
