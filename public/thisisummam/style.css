@@ -838,6 +838,28 @@ body.is-open.is-ready .next {
     box-shadow 180ms ease;
 }
 
+.share-btn-text {
+  display: none;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+.actions-row:has(.google-btn[hidden]) .share-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex: 1;
+  width: auto;
+  padding: 0 20px;
+}
+
+.actions-row:has(.google-btn[hidden]) .share-btn-text {
+  display: inline;
+}
+
 .google-btn {
   display: inline-flex;
   align-items: center;
