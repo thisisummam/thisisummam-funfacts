@@ -1,5 +1,5 @@
 # thisisummam 
-## Quotes for you
+## Random Fun Facts
 
 <img src="public/preview (1).png" alt="Preview" width="100%" />
 <img src="public/preview (2).png" alt="Preview" width="100%" />
