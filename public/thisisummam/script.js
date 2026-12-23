@@ -18,7 +18,17 @@
       empty: "Tidak ada fakta yang ditemukan.",
       whoPrefix: "Siapa ",
       whatPrefix: "Apa Itu ",
-      lookupSuffix: "?"
+      lookupSuffix: "?",
+      history: "Riwayat",
+      historyTitle: "Riwayat Fakta",
+      historyBack: "Kembali",
+      historyClear: "Hapus Semua",
+      historyClearConfirm: "Yakin Hapus?",
+      historySearch: "Cari fakta yang pernah dibaca...",
+      historyEmpty: "Belum ada fakta yang dibaca. Ketuk buku untuk memulai!",
+      historyNoMatch: "Tidak ada fakta yang cocok dengan pencarianmu.",
+      historyRemoveItem: "Hapus dari riwayat",
+      historyCountSuffix: "fakta sudah dibaca"
     },
     en: {
       hint: "Tap the book to discover a fun fact",
@@ -35,7 +45,17 @@
       empty: "No facts were found.",
       whoPrefix: "Who is ",
       whatPrefix: "What is ",
-      lookupSuffix: "?"
+      lookupSuffix: "?",
+      history: "History",
+      historyTitle: "Fact History",
+      historyBack: "Back",
+      historyClear: "Clear All",
+      historyClearConfirm: "Confirm Clear?",
+      historySearch: "Search read facts...",
+      historyEmpty: "No facts read yet. Tap the book to start!",
+      historyNoMatch: "No facts match your search.",
+      historyRemoveItem: "Remove from history",
+      historyCountSuffix: "facts read"
     }
   };
 
@@ -43,6 +63,8 @@
   const KEY_LANG = "thisisummam.lang";
   const KEY_BAG = "thisisummam.bag";
   const KEY_ID_CACHE = "thisisummam.id_cache";
+  const KEY_HISTORY = "thisisummam.history";
+  const MAX_HISTORY = 200;
   const OPEN_MS = 1150;
   const CLOSE_MS = 1150;
   const FALL_MS = 1320;
@@ -69,6 +91,19 @@
   const shareNoteEl = document.getElementById("share-note");
   const googleBtn = document.getElementById("google-lookup");
   const googleBtnText = document.getElementById("google-lookup-text");
+  const historyToggleBtn = document.getElementById("history-toggle");
+  const historyToggleLabel = document.getElementById("history-toggle-label");
+  const historyBadge = document.getElementById("history-badge");
+  const historyView = document.getElementById("history-view");
+  const historyTitleEl = document.getElementById("history-view-title");
+  const historyCountEl = document.getElementById("history-count");
+  const historyClearBtn = document.getElementById("history-clear");
+  const historyClearText = document.getElementById("history-clear-text");
+  const historyBackBtn = document.getElementById("history-back");
+  const historyBackText = document.getElementById("history-back-text");
+  const historySearchWrap = document.getElementById("history-search-wrap");
+  const historySearchInput = document.getElementById("history-search");
+  const historyListWrap = document.getElementById("history-list-wrap");
 
   if (!book || !rig || !hint || !next || !factEl || !sheet) return;
 
@@ -100,6 +135,10 @@
   let sharing = false;
   let renderSeq = 0;
   let idCache = readCache();
+  let history = readHistory();
+  let historyOpen = false;
+  let historyConfirmClear = false;
+  let historyConfirmTimer = 0;
   const inflight = new Map();
 
   applyTheme(theme, false);
@@ -226,6 +265,44 @@
     play(clickSnd);
     applyLang(button.dataset.lang, true);
   });
+
+  historyToggleBtn?.addEventListener("click", () => {
+    play(clickSnd);
+    openHistoryView();
+  });
+  historyBackBtn?.addEventListener("click", () => {
+    play(clickSnd);
+    closeHistoryView();
+  });
+  historyClearBtn?.addEventListener("click", () => {
+    play(clickSnd);
+    if (!historyConfirmClear) {
+      historyConfirmClear = true;
+      updateHistoryUi();
+      window.clearTimeout(historyConfirmTimer);
+      historyConfirmTimer = window.setTimeout(() => {
+        historyConfirmClear = false;
+        updateHistoryUi();
+      }, 3500);
+      return;
+    }
+    window.clearTimeout(historyConfirmTimer);
+    historyConfirmClear = false;
+    history = [];
+    saveHistory();
+    renderHistoryList();
+    updateHistoryUi();
+  });
+  historySearchInput?.addEventListener("input", () => {
+    renderHistoryList();
+  });
+  window.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && historyOpen) {
+      play(clickSnd);
+      closeHistoryView();
+    }
+  });
+  updateHistoryUi();
 
   loadFacts();
 
@@ -354,6 +431,7 @@
       currentText = item.en;
       if (shareBtn) shareBtn.disabled = false;
       updateGoogleBtn(idx);
+      recordHistory(idx, item.en, item.id || idCache[idx] || null);
       present(item.en);
       if (live) live.textContent = item.en;
       return;
@@ -365,6 +443,7 @@
       currentText = immediate;
       if (shareBtn) shareBtn.disabled = false;
       updateGoogleBtn(idx);
+      recordHistory(idx, item.en, immediate);
       present(immediate);
       if (live) live.textContent = immediate;
       return;
@@ -380,6 +459,7 @@
     factEl.classList.remove("is-translating");
     currentText = translated;
     if (shareBtn) shareBtn.disabled = !translated;
+    recordHistory(idx, item.en, translated || null);
     present(translated);
     if (live) live.textContent = translated;
   }
@@ -1261,6 +1341,8 @@
       shareBtn.setAttribute("title", copy.share);
     }
     if (shareTextEl) shareTextEl.textContent = copy.shareFact;
+    updateHistoryUi();
+    if (historyOpen) renderHistoryList();
     if (phase === "closed" || phase === "falling") hint.textContent = ready || phase === "falling" ? copy.hint : hint.textContent;
     if (phase === "closing") hint.textContent = copy.preparing;
     if ((phase === "open" || phase === "opening") && currentIndex >= 0) {
@@ -1352,5 +1434,248 @@
 
   function isHeader(value) {
     return /^(fact|facts|text|content|fun fact|description|kalimat|fakta|quote|title|en)$/i.test(value.trim());
+  }
+
+  function readHistory() {
+    try {
+      const parsed = JSON.parse(localStorage.getItem(KEY_HISTORY) || "[]");
+      if (!Array.isArray(parsed)) return [];
+      const seen = new Set();
+      const out = [];
+      for (const row of parsed) {
+        if (!row || typeof row !== "object") continue;
+        const en = typeof row.en === "string" ? row.en.trim() : "";
+        if (!en) continue;
+        const idx = Number.isInteger(row.idx) && row.idx >= 0 ? row.idx : -1;
+        const dedupeKey = idx >= 0 ? "i:" + idx : "t:" + en;
+        if (seen.has(dedupeKey)) continue;
+        seen.add(dedupeKey);
+        out.push({
+          idx,
+          en,
+          id: typeof row.id === "string" && row.id.trim() ? row.id.trim() : null,
+          ts: typeof row.ts === "number" && Number.isFinite(row.ts) ? row.ts : Date.now(),
+        });
+        if (out.length >= MAX_HISTORY) break;
+      }
+      return out;
+    } catch (err) {
+      return [];
+    }
+  }
+
+  function saveHistory() {
+    try {
+      localStorage.setItem(KEY_HISTORY, JSON.stringify(history.slice(0, MAX_HISTORY)));
+    } catch (err) {}
+  }
+
+  function recordHistory(idx, en, idText) {
+    const cleanEn = typeof en === "string" ? en.trim() : "";
+    if (!cleanEn) return;
+    const cleanId = typeof idText === "string" && idText.trim() ? idText.trim() : null;
+    const existing = history.find((item) => (idx >= 0 ? item.idx === idx : item.en === cleanEn));
+    const entry = {
+      idx,
+      en: cleanEn,
+      id: cleanId || (existing ? existing.id : null),
+      ts: Date.now(),
+    };
+    history = [
+      entry,
+      ...history.filter((item) => !(idx >= 0 ? item.idx === idx : item.en === cleanEn)),
+    ].slice(0, MAX_HISTORY);
+    saveHistory();
+    updateHistoryUi();
+    if (historyOpen) renderHistoryList();
+  }
+
+  function openHistoryView() {
+    if (!historyView) return;
+    historyOpen = true;
+    historyConfirmClear = false;
+    historyView.hidden = false;
+    updateHistoryUi();
+    renderHistoryList();
+  }
+
+  function closeHistoryView() {
+    if (!historyView) return;
+    historyOpen = false;
+    historyConfirmClear = false;
+    window.clearTimeout(historyConfirmTimer);
+    historyView.hidden = true;
+    updateHistoryUi();
+  }
+
+  function updateHistoryUi() {
+    const copy = STR[lang];
+    const count = history.length;
+    if (historyToggleBtn) {
+      historyToggleBtn.setAttribute("aria-label", copy.historyTitle);
+      historyToggleBtn.setAttribute("title", copy.historyTitle);
+    }
+    if (historyToggleLabel) historyToggleLabel.textContent = copy.history;
+    if (historyBadge) {
+      historyBadge.hidden = count === 0;
+      historyBadge.textContent = count > 99 ? "99+" : String(count);
+    }
+    if (historyTitleEl) historyTitleEl.textContent = copy.historyTitle;
+    if (historyCountEl) {
+      historyCountEl.textContent =
+        lang === "id"
+          ? `${count} ${copy.historyCountSuffix}`
+          : `${count} ${count === 1 ? "fact read" : copy.historyCountSuffix}`;
+    }
+    if (historyClearBtn) historyClearBtn.hidden = count === 0;
+    if (historyClearText) {
+      historyClearText.textContent = historyConfirmClear ? copy.historyClearConfirm : copy.historyClear;
+    }
+    if (historyClearBtn) {
+      historyClearBtn.classList.toggle("is-confirm", historyConfirmClear);
+    }
+    if (historyBackText) historyBackText.textContent = copy.historyBack;
+    if (historySearchWrap) historySearchWrap.hidden = count === 0;
+    if (historySearchInput) {
+      historySearchInput.placeholder = copy.historySearch;
+      historySearchInput.setAttribute("aria-label", copy.historySearch);
+    }
+  }
+
+  function formatHistoryTime(ts) {
+    try {
+      return new Intl.DateTimeFormat(lang === "id" ? "id-ID" : "en-US", {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+      }).format(new Date(ts));
+    } catch (err) {
+      return "";
+    }
+  }
+
+  function renderHistoryList() {
+    if (!historyListWrap) return;
+    const copy = STR[lang];
+    historyListWrap.innerHTML = "";
+
+    if (!history.length) {
+      const empty = document.createElement("div");
+      empty.className = "history-empty";
+      const msg = document.createElement("p");
+      msg.textContent = copy.historyEmpty;
+      empty.appendChild(msg);
+      historyListWrap.appendChild(empty);
+      return;
+    }
+
+    const q = (historySearchInput?.value || "").trim().toLowerCase();
+    const filtered = history.filter((item) => {
+      if (!q) return true;
+      const idVal = item.id || idCache[item.idx] || "";
+      return item.en.toLowerCase().includes(q) || idVal.toLowerCase().includes(q);
+    });
+
+    if (!filtered.length) {
+      const empty = document.createElement("div");
+      empty.className = "history-empty";
+      const msg = document.createElement("p");
+      msg.textContent = copy.historyNoMatch;
+      empty.appendChild(msg);
+      historyListWrap.appendChild(empty);
+      return;
+    }
+
+    const list = document.createElement("ul");
+    list.className = "history-list";
+
+    for (const item of filtered) {
+      const displayText = lang === "id" ? (item.id || idCache[item.idx] || item.en) : item.en;
+      const li = document.createElement("li");
+      li.className = "history-card";
+
+      const p = document.createElement("p");
+      p.className = "history-card-fact";
+      p.textContent = displayText;
+      li.appendChild(p);
+
+      const meta = document.createElement("div");
+      meta.className = "history-card-meta";
+
+      const timeEl = document.createElement("time");
+      timeEl.className = "history-card-time";
+      timeEl.dateTime = new Date(item.ts).toISOString();
+      timeEl.textContent = formatHistoryTime(item.ts);
+      meta.appendChild(timeEl);
+
+      const actions = document.createElement("div");
+      actions.className = "history-card-actions";
+
+      const entity = item.idx >= 0 ? getFactEntity(item.idx) : null;
+      if (entity) {
+        const a = document.createElement("a");
+        a.className = "history-lookup-link";
+        a.href = `https://www.google.com/search?q=${encodeURIComponent(entity.query)}`;
+        const prefix = entity.type === "person" ? copy.whoPrefix : copy.whatPrefix;
+        a.textContent = `${prefix}${entity.name}${copy.lookupSuffix}`;
+        a.addEventListener("click", () => play(clickSnd));
+        actions.appendChild(a);
+      }
+
+      const shareItemBtn = document.createElement("button");
+      shareItemBtn.type = "button";
+      shareItemBtn.className = "history-icon-btn";
+      shareItemBtn.setAttribute("aria-label", copy.share);
+      shareItemBtn.setAttribute("title", copy.share);
+      shareItemBtn.innerHTML = `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>`;
+      shareItemBtn.addEventListener("click", async () => {
+        play(clickSnd);
+        shareItemBtn.disabled = true;
+        try {
+          const blob = await renderShareImage({ fact: displayText, theme });
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement("a");
+          link.href = url;
+          link.download = `thisisummam-funfact-${item.idx >= 0 ? item.idx : Date.now()}.png`;
+          document.body.appendChild(link);
+          link.click();
+          link.remove();
+          window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+          try {
+            await navigator.clipboard?.writeText(`"${displayText}"
+
+${SHARE_URL}`);
+          } catch (err) {}
+        } catch (err) {
+          // Ignore render error
+        } finally {
+          shareItemBtn.disabled = false;
+        }
+      });
+      actions.appendChild(shareItemBtn);
+
+      const removeBtn = document.createElement("button");
+      removeBtn.type = "button";
+      removeBtn.className = "history-icon-btn is-danger";
+      removeBtn.setAttribute("aria-label", copy.historyRemoveItem);
+      removeBtn.setAttribute("title", copy.historyRemoveItem);
+      removeBtn.innerHTML = `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`;
+      removeBtn.addEventListener("click", () => {
+        play(clickSnd);
+        history = history.filter((row) => !(item.idx >= 0 ? row.idx === item.idx : row.en === item.en));
+        saveHistory();
+        updateHistoryUi();
+        renderHistoryList();
+      });
+      actions.appendChild(removeBtn);
+
+      meta.appendChild(actions);
+      li.appendChild(meta);
+      list.appendChild(li);
+    }
+
+    historyListWrap.appendChild(list);
   }
 })();

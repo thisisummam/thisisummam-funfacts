@@ -24,6 +24,15 @@
       <p class="brand-tag">Random Fun Facts</p>
     </div>
     <div class="controls">
+      <button type="button" class="history-toggle-btn" id="history-toggle" aria-label="Riwayat Fakta" title="Riwayat Fakta">
+        <svg class="icon-history" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+          <path d="M3 3v5h5"/>
+          <path d="M12 7v5l4 2"/>
+        </svg>
+        <span class="history-toggle-label" id="history-toggle-label">Riwayat</span>
+        <span class="history-badge" id="history-badge" hidden>0</span>
+      </button>
       <div class="lang" role="group" aria-label="Bahasa">
         <button type="button" id="lang-id" data-lang="id" aria-pressed="true">ID</button>
         <button type="button" id="lang-en" data-lang="en" aria-pressed="false">EN</button>
@@ -91,6 +100,42 @@
     <p class="share-note" id="share-note" role="status" hidden></p>
     <p class="sr" id="live" aria-live="polite"></p>
   </main>
+  <section class="history-view" id="history-view" role="dialog" aria-modal="true" aria-labelledby="history-view-title" hidden>
+    <div class="history-shell">
+      <header class="history-header">
+        <div class="history-heading">
+          <h2 class="history-title" id="history-view-title">Riwayat Fakta</h2>
+          <p class="history-count" id="history-count">0 fakta sudah dibaca</p>
+        </div>
+        <div class="history-header-actions">
+          <button type="button" class="history-clear-btn" id="history-clear" hidden>
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="3 6 5 6 21 6"/>
+              <path d="M19 6l-1 14H6L5 6"/>
+              <path d="M10 11v6M14 11v6"/>
+              <path d="M9 6V4h6v2"/>
+            </svg>
+            <span id="history-clear-text">Hapus Semua</span>
+          </button>
+          <button type="button" class="history-back-btn" id="history-back">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="19" y1="12" x2="5" y2="12"/>
+              <polyline points="12 19 5 12 12 5"/>
+            </svg>
+            <span id="history-back-text">Kembali</span>
+          </button>
+        </div>
+      </header>
+      <div class="history-search-wrap" id="history-search-wrap" hidden>
+        <svg class="history-search-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="8"/>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+        </svg>
+        <input type="search" class="history-search-input" id="history-search" placeholder="Cari fakta yang pernah dibaca..." aria-label="Cari fakta yang pernah dibaca...">
+      </div>
+      <div class="history-list-wrap" id="history-list-wrap"></div>
+    </div>
+  </section>
   <script src="/funfacts/script.js"></script>
 </body>
 </html>
